@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <!-- FlubuCore compiles build scripts in-process with references from DependencyContext. -->
     <PreserveCompilationContext>true</PreserveCompilationContext>
     <WarningsAsErrors>true</WarningsAsErrors>
@@ -9,10 +9,10 @@
     <NoWarn>1701;1702;1705;1591;1573;1572;1574</NoWarn>
   <Version>11.0.0</Version><AssemblyVersion>11.0.0.0</AssemblyVersion><FileVersion>11.0.0.0</FileVersion></PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DocumentationFile>bin\Release\net10.0\FlubuCore.WebApi.xml</DocumentationFile>
+    <DocumentationFile>bin\Release\net11.0\FlubuCore.WebApi.xml</DocumentationFile>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DocumentationFile>bin\Debug\net10.0\FlubuCore.WebApi.xml</DocumentationFile>
+    <DocumentationFile>bin\Debug\net11.0\FlubuCore.WebApi.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -56,7 +56,7 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUi" Version="11.0.1" />
     <PackageReference Include="MailKit" Version="5.2.0" />
     <PackageReference Include="Serilog.Extensions.Logging.File" Version="11.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
     <ProjectReference Include="..\FlubuCore.LiteDb\FlubuCore.LiteDb.csproj" />
   </ItemGroup>
   <ItemGroup>

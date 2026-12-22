@@ -47,7 +47,7 @@ dotnet test --project FlubuCore.Tests/FlubuCore.Tests.csproj --filter-class "*Ta
 
 Test projects (xUnit v3 on Microsoft.Testing.Platform, Moq; the root `global.json` switches `dotnet test` to the MTP runner, so use `--project` and the xUnit filter options `--filter-class` / `--filter-method` / `--filter-trait` / `--filter-not-trait`, not VSTest `--filter` expressions; tests are `async Task`, never `async void`): `FlubuCore.Tests` (core), `FlubuCore.WebApi.Tests` (webapi), `FlubuCore.Analyzers.Tests` (analyzers). Tests that only work on Windows are marked `[Trait("Category", "OnlyWindows")]`.
 
-`FlubuCore`, `FlubuCore.WebApi.Client` and `FlubuCore.WebApi.Tasks` target `netstandard2.0;net462`; `dotnet-flubu` is `net462`; `FlubuCore.Tool` is `net8.0;net9.0;net10.0`; the WebApi server and the test projects are `net10.0`. `Build.csproj` files and `Deploy` are still `netcoreapp3.1`.
+`FlubuCore`, `FlubuCore.WebApi.Client` and `FlubuCore.WebApi.Tasks` target `netstandard2.0;net462`; `dotnet-flubu` is `net462`; `FlubuCore.Tool` is `net10.0;net11.0`; `FlubuCore.WebApi.Updater` is `net462;net10.0;net11.0`; the WebApi server, `FlubuCore.ConsoleTestApp` and the test projects are `net11.0` (needs the .NET 11 SDK), and the WebApi deployment zips are built for `net11.0`. `Build.csproj` files and `Deploy` are still `netcoreapp3.1`.
 
 StyleCop.Analyzers is enabled in `FlubuCore` and `FlubuCore.Tests` (each part has its own copy of `stylecop.ruleset` / `stylecop.json` in its `src/`): follow the existing style (`_camelCase` private fields, no `this.` prefix).
 
