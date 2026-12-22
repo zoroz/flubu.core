@@ -22,6 +22,7 @@ namespace FlubuCore.Commanding
             "--noint",
             "--ci",
             "--help",
+            "--version",
         };
 
         private static readonly string[] BuiltInCommands =

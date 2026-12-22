@@ -42,6 +42,23 @@ namespace FlubuCore.Tests.Commanding
             Assert.True(res.Help);
         }
 
+        [Fact]
+        public void ParseVersion_IsARunnerOption_NotAScriptArgument()
+        {
+            var res = _parser.Parse(new[] { "--version" });
+
+            Assert.DoesNotContain("version", res.ScriptArguments.Keys);
+            Assert.Contains("--version", res.FlubuHelpText);
+        }
+
+        [Fact]
+        public void ParseVersionWithValue_StaysAScriptArgument()
+        {
+            var res = _parser.Parse(new[] { "compile", "-version=1.2.3" });
+
+            Assert.Equal("1.2.3", res.ScriptArguments["version"]);
+        }
+
         [Theory]
         [InlineData("compile")]
         [InlineData("test")]

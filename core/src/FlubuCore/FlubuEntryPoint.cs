@@ -39,6 +39,14 @@ namespace FlubuCore
                 return 0;
             }
 
+            // `flubu --version` prints the version and exits. Without this it was taken as a script argument and the
+            // default target ran. Only the exact option: script arguments such as -version=1.2.3 are unaffected.
+            if (Array.Exists(args, a => a.Equals("--version", StringComparison.OrdinalIgnoreCase)))
+            {
+                Console.WriteLine(GetVersion());
+                return 0;
+            }
+
             // Suppress all logging when generating completions
             if (Array.Exists(args, a => a.Equals("--completions", StringComparison.OrdinalIgnoreCase)))
             {
@@ -63,6 +71,18 @@ namespace FlubuCore
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// The FlubuCore version, e.g. 11.0.0 (informational version without build metadata).
+        /// </summary>
+        internal static string GetVersion()
+        {
+            var assembly = typeof(FlubuEntryPoint).Assembly;
+            var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                          ?? assembly.GetName().Version.ToString();
+            var metadataStart = version.IndexOf('+');
+            return metadataStart >= 0 ? version.Substring(0, metadataStart) : version;
         }
 
         private static async Task<int> FlubuStartup(string[] args)

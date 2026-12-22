@@ -96,6 +96,7 @@ namespace FlubuCore.Commanding
             _noColor = _commandApp.Option("--noColor", "Disables colored logging", CommandOptionType.NoValue);
             _generateContinousIntegrationConfigs = _commandApp.Option("--ci", "Generates configuration file for specified continous integration server. Supported values: Jenkins, AppVeyor, Travis, AzurePipelines, GithubActions", CommandOptionType.MultipleValue);
             _completions = _commandApp.Option("--completions <PARTIAL_COMMAND>", "Output completion candidates for the given partial command line.", CommandOptionType.SingleValue);
+            _commandApp.Option("--version", "Shows the FlubuCore version.", CommandOptionType.NoValue);
             _setupCompletions = _commandApp.Option("--setup-completions <SHELL>", "Output shell completion registration script. Supported shells: bash, zsh, pwsh, fish.", CommandOptionType.SingleValue);
             _commandApp.ExtendedHelpText = @"
 Flubu internal commands:

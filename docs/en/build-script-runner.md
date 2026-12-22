@@ -23,6 +23,8 @@ Target's can be executed in parallel with added `-parallel` option
 
 ![N/A](img/FlubuHelp.png "Flubu help")
 
+`flubu --version` prints the FlubuCore version of the runner.
+
 ### **target help**
 
 List all available targets:
