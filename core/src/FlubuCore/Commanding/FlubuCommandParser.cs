@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FlubuCore.Context;
+using FlubuCore.Infrastructure;
 using FlubuCore.IO.Wrappers;
 using FlubuCore.Scripting;
 using McMaster.Extensions.CommandLineUtils;
@@ -80,11 +81,7 @@ namespace FlubuCore.Commanding
             _parsed = new CommandArguments();
 
             _commandApp.HelpOption("-?|-h|--help");
-#if NETFRAMEWORK
-            _commandApp.Name = "flubu.exe";
-#else
-            _commandApp.Name = "flubu";
-#endif
+            _commandApp.Name = FlubuRuntime.IsNetFramework ? "flubu.exe" : "flubu";
             _command = _commandApp.Argument("<Target> [build script arguments]", "The target to execute.", true);
             _scriptPath = _commandApp.Option("-s|--script <SCRIPT>", "Build script file to use.", CommandOptionType.SingleValue);
             _interactiveMode = _commandApp.Option("-i|--interactive", "Run's Flubu core in interactive mode", CommandOptionType.NoValue);

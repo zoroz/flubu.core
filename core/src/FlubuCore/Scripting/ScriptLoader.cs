@@ -4,12 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-#if !NETFRAMEWORK
 using System.Runtime.Loader;
-using Microsoft.Extensions.DependencyModel;
-using Microsoft.Extensions.DependencyModel.Resolution;
-#endif
 using System.Text;
 using System.Threading.Tasks;
 using FlubuCore.Infrastructure;
@@ -22,6 +19,8 @@ using Microsoft.CodeAnalysis.CSharp.Scripting;
 using Microsoft.CodeAnalysis.Emit;
 using Microsoft.CodeAnalysis.Scripting;
 using Microsoft.CodeAnalysis.Text;
+using Microsoft.Extensions.DependencyModel;
+using Microsoft.Extensions.DependencyModel.Resolution;
 using Microsoft.Extensions.Logging;
 using TypeInfo = System.Reflection.TypeInfo;
 
@@ -100,9 +99,13 @@ namespace FlubuCore.Scripting
             bool oldWay = scriptAnalyzerResult.ScriptAttributes.Contains(ScriptConfigAttributes
                 .CreateBuildScriptInstanceOldWayAttribute);
 
-#if NETFRAMEWORK
-            oldWay = true;
-#endif
+            // On .NET Framework (flubu.exe) there is no AssemblyLoadContext and no DependencyContext for the host,
+            // so the build script is always compiled and loaded the old way.
+            if (FlubuRuntime.IsNetFramework)
+            {
+                oldWay = true;
+            }
+
             var references = GetBuildScriptReferences(args, projectFileAnalyzerResult, scriptAnalyzerResult,
                 oldWay, buildScriptFilePath);
 
@@ -292,11 +295,7 @@ namespace FlubuCore.Scripting
             //// Default assemblies that should be referenced.
             var assemblyReferences = oldWay
                 ? GetBuildScriptReferencesForOldWayBuildScriptCreation()
-#if NETFRAMEWORK
-                : GetDefaultReferencesLegacy();
-#else
                 : GetDefaultCompileReferences();
-#endif
 
             // Enumerate all assemblies referenced by FlubuCore
             // and provide them as references to the build script we're about to
@@ -337,7 +336,11 @@ namespace FlubuCore.Scripting
 
             var references = compileReferencePaths.Select(i => MetadataReference.CreateFromFile(i));
 
-#if !NETFRAMEWORK
+            if (FlubuRuntime.IsNetFramework)
+            {
+                return references;
+            }
+
             // Runtime loading: only load explicitly added assemblies (script refs, NuGet,
             // csproj refs, FlubuLib directories). Do NOT load host DependencyContext
             // compile libraries — the runtime already manages those.
@@ -350,7 +353,18 @@ namespace FlubuCore.Scripting
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            foreach (var assemblyPath in runtimeLoadPaths)
+            LoadIntoDefaultAssemblyLoadContext(runtimeLoadPaths);
+            return references;
+        }
+
+        /// <summary>
+        /// AssemblyLoadContext does not exist on .NET Framework: keep its use in a method of its own that is only called
+        /// on .NET, so the .NET Framework runner never JIT-compiles it.
+        /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void LoadIntoDefaultAssemblyLoadContext(List<string> assemblyPaths)
+        {
+            foreach (var assemblyPath in assemblyPaths)
             {
                 try
                 {
@@ -361,11 +375,8 @@ namespace FlubuCore.Scripting
                     _log.LogDebug($"Could not load assembly into ALC: '{assemblyPath}': {ex.Message}");
                 }
             }
-#endif
-            return references;
         }
 
-#if !NETFRAMEWORK
         internal List<AssemblyInfo> GetDefaultCompileReferences()
         {
             var dependencyContext = DependencyContext.Default;
@@ -464,7 +475,6 @@ namespace FlubuCore.Scripting
             var normalized = path.Replace('\\', '/');
             return normalized.Contains("/ref/") || normalized.Contains("/refs/");
         }
-#endif
 
         internal static List<AssemblyInfo> GetDefaultReferencesLegacy()
         {
@@ -541,10 +551,12 @@ namespace FlubuCore.Scripting
             assemblyReferenceLocations.AddReferenceByAssemblyName("System.ComponentModel.Primitives");
             assemblyReferenceLocations.AddReferenceByAssemblyName("System.Net.Requests");
             assemblyReferenceLocations.AddReferenceByAssemblyName("Microsoft.CSharp");
-#if NETSTANDARD2_0
-            var systemAss = typeof(Console).GetTypeInfo().Assembly;
-            assemblyReferenceLocations.Add(systemAss.ToAssemblyInfo());
-#endif
+            if (!FlubuRuntime.IsNetFramework)
+            {
+                var systemAss = typeof(Console).GetTypeInfo().Assembly;
+                assemblyReferenceLocations.Add(systemAss.ToAssemblyInfo());
+            }
+
             return assemblyReferenceLocations;
         }
 
@@ -582,10 +594,11 @@ namespace FlubuCore.Scripting
                 runtimeInteropAss.ToAssemblyInfo(),
             };
 
-#if NETSTANDARD2_0
-            var systemAss = typeof(Console).GetTypeInfo().Assembly;
-            assemblyReferenceLocations.Add(systemAss.ToAssemblyInfo());
-#endif
+            if (!FlubuRuntime.IsNetFramework)
+            {
+                var systemAss = typeof(Console).GetTypeInfo().Assembly;
+                assemblyReferenceLocations.Add(systemAss.ToAssemblyInfo());
+            }
 
             return assemblyReferenceLocations;
         }
