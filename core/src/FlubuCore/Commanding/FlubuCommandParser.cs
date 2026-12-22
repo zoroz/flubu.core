@@ -80,7 +80,7 @@ namespace FlubuCore.Commanding
             _parsed = new CommandArguments();
 
             _commandApp.HelpOption("-?|-h|--help");
-#if NET462
+#if NETFRAMEWORK
             _commandApp.Name = "flubu.exe";
 #else
             _commandApp.Name = "flubu";

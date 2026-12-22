@@ -22,11 +22,6 @@
     </PackageReference>
     <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.4" />
   </ItemGroup>
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net462'">
-    <RuntimeIdentifier>win7-x64</RuntimeIdentifier>
-    
-    <DefineConstants>NET462;</DefineConstants>
-  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\FlubuCore.WebApi.Client\FlubuCore.WebApi.Client.csproj" />
     <ProjectReference Include="..\FlubuCore.WebApi.Model\FlubuCore.WebApi.Model.csproj" />

@@ -179,7 +179,7 @@ public class  BuildScript : DefaultBuildScript
         var progTask = context.Tasks().RunProgramTask(@"..\..\tools\LibZ.Tool\1.2.0\tools\libz.exe");
 
         progTask
-            .WorkingFolder(@"dotnet-flubu\bin\Release\net462")
+            .WorkingFolder(@"dotnet-flubu\bin\Release\net48")
             .WithArguments("add")
             .WithArguments("--libz", "Assemblies.libz")
             .WithArguments("--include", "*.dll")
@@ -190,7 +190,7 @@ public class  BuildScript : DefaultBuildScript
         progTask = context.Tasks().RunProgramTask(@"..\..\tools\LibZ.Tool\1.2.0\tools\libz.exe");
 
         progTask
-            .WorkingFolder(@"dotnet-flubu\bin\Release\net462")
+            .WorkingFolder(@"dotnet-flubu\bin\Release\net48")
             .WithArguments("inject-libz")
             .WithArguments("--assembly", "dotnet-flubu.exe")
             .WithArguments("--libz", "Assemblies.libz")
@@ -200,27 +200,27 @@ public class  BuildScript : DefaultBuildScript
         progTask = context.Tasks().RunProgramTask(@"..\..\tools\LibZ.Tool\1.2.0\tools\libz.exe");
 
         progTask
-            .WorkingFolder(@"dotnet-flubu\bin\Release\net462")
+            .WorkingFolder(@"dotnet-flubu\bin\Release\net48")
             .WithArguments("instrument")
             .WithArguments("--assembly", "dotnet-flubu.exe")
             .WithArguments("--libz-resources")
             .Execute(context);
 
         context.Tasks()
-            .CopyFileTask(@"dotnet-flubu\bin\Release\net462\dotnet-flubu.exe", Output.CombineWith("flubu.exe"), true)
+            .CopyFileTask(@"dotnet-flubu\bin\Release\net48\dotnet-flubu.exe", Output.CombineWith("flubu.exe"), true)
             .Execute(context);
         context.Tasks()
-            .CopyFileTask(@"dotnet-flubu\bin\Release\net462\dotnet-flubu.exe.config", Output.CombineWith("flubu.exe.config"), true)
+            .CopyFileTask(@"dotnet-flubu\bin\Release\net48\dotnet-flubu.exe.config", Output.CombineWith("flubu.exe.config"), true)
             .Execute(context);
 
         context.Tasks()
-            .CopyFileTask(@"dotnet-flubu\bin\Release\net462\FlubuCore.dll", Output.CombineWith("FlubuCore.dll"), true)
+            .CopyFileTask(@"dotnet-flubu\bin\Release\net48\FlubuCore.dll", Output.CombineWith("FlubuCore.dll"), true)
             .Execute(context);
         context.Tasks()
-            .CopyFileTask(@"dotnet-flubu\bin\Release\net462\\FlubuCore.xml", Output.CombineWith("FlubuCore.xml"), true)
+            .CopyFileTask(@"dotnet-flubu\bin\Release\net48\\FlubuCore.xml", Output.CombineWith("FlubuCore.xml"), true)
             .Execute(context);
         context.Tasks()
-            .CopyFileTask(@"dotnet-flubu\bin\Release\net462\FlubuCore.pdb", Output.CombineWith("FlubuCore.pdb"), true)
+            .CopyFileTask(@"dotnet-flubu\bin\Release\net48\FlubuCore.pdb", Output.CombineWith("FlubuCore.pdb"), true)
             .Execute(context);
     }
 }

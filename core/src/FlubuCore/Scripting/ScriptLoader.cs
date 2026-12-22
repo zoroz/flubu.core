@@ -5,7 +5,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.InteropServices;
-#if !NET462
+#if !NETFRAMEWORK
 using System.Runtime.Loader;
 using Microsoft.Extensions.DependencyModel;
 using Microsoft.Extensions.DependencyModel.Resolution;
@@ -100,7 +100,7 @@ namespace FlubuCore.Scripting
             bool oldWay = scriptAnalyzerResult.ScriptAttributes.Contains(ScriptConfigAttributes
                 .CreateBuildScriptInstanceOldWayAttribute);
 
-#if NET462
+#if NETFRAMEWORK
             oldWay = true;
 #endif
             var references = GetBuildScriptReferences(args, projectFileAnalyzerResult, scriptAnalyzerResult,
@@ -292,7 +292,7 @@ namespace FlubuCore.Scripting
             //// Default assemblies that should be referenced.
             var assemblyReferences = oldWay
                 ? GetBuildScriptReferencesForOldWayBuildScriptCreation()
-#if NET462
+#if NETFRAMEWORK
                 : GetDefaultReferencesLegacy();
 #else
                 : GetDefaultCompileReferences();
@@ -337,7 +337,7 @@ namespace FlubuCore.Scripting
 
             var references = compileReferencePaths.Select(i => MetadataReference.CreateFromFile(i));
 
-#if !NET462
+#if !NETFRAMEWORK
             // Runtime loading: only load explicitly added assemblies (script refs, NuGet,
             // csproj refs, FlubuLib directories). Do NOT load host DependencyContext
             // compile libraries — the runtime already manages those.
@@ -365,7 +365,7 @@ namespace FlubuCore.Scripting
             return references;
         }
 
-#if !NET462
+#if !NETFRAMEWORK
         internal List<AssemblyInfo> GetDefaultCompileReferences()
         {
             var dependencyContext = DependencyContext.Default;
