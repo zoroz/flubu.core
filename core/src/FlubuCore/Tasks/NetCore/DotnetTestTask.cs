@@ -4,7 +4,6 @@ using System.Text;
 using FlubuCore.Context;
 using FlubuCore.Tasks.Attributes;
 using FlubuCore.Tasks.Process;
-using Renci.SshNet.Messages;
 
 namespace FlubuCore.Tasks.NetCore
 {

@@ -140,7 +140,7 @@ public class BuildScript : DefaultBuildScript
 
     private void FetchFlubuRunner(ITaskContext context)
     {
-        var version = XDocument.Load(WebApiProject)
+        var version = XDocument.Load("FlubuCore.WebApi.Tasks/FlubuCore.WebApi.Tasks.csproj")
             .Descendants("PackageReference")
             .First(x => (string)x.Attribute("Include") == "FlubuCore")
             .Attribute("Version")
