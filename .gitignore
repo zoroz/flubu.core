@@ -84,13 +84,6 @@ FlubuCore.Tests/bin/
 FlubuCore.Tests/obj/
 FlubuCore.Tests/FlubuCore.Tests.csproj.user
 *.tmp
-FlubuCore.TaskGenerator/obj/
-FlubuCore.TaskGenerator/bin/
-FlubuCore.TaskGenerator/FlubuCore.TaskGenerator.csproj.user
-FlubuCore.TaskGenerator.Tests/bin/
-FlubuCore.TaskGenerator.Tests/obj/
-FlubuCore.TaskGenerator.Tests/b.cs
-FlubuCore.TaskGenerator/.vs/
 FlubuCore/.vs/
 FlubuCore.WebApi/Updates/
 FlubuCore.WebApi.Updater/obj/
@@ -126,9 +119,6 @@ webapi/src/FlubuCore.WebApi.Updater/bin/
 webapi/src/FlubuCore.WebApi/bin/
 core/src/FlubuCore/bin/
 site/
-task_generator/src/FlubuCore.TaskGenerator.Tests/obj/
-task_generator/src/FlubuCore.TaskGenerator/obj/
-task_generator/src/FlubuCore.TaskGenerator/bin/
 core/src/.idea/
 GlobalToolTest/bin/
 GlobalToolTest/obj/

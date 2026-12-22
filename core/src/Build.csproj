@@ -32,8 +32,6 @@
     <Compile Remove="FlubuCore.Ssh.Tasks\**" />
     <Compile Remove="FlubuCore.LiteDb\**" />
     <Compile Remove="FlubuCore.Runner\**" />
-    <Compile Remove="FlubuCore.TaskGenerator.Tests\**" />
-    <Compile Remove="FlubuCore.TaskGenerator\**" />
     <Compile Remove="FlubuCore.Templating\**" />
     <Compile Remove="FlubuCore.Tests\**" />
     <Compile Remove="FlubuCore.Tool\**" />
@@ -75,8 +73,6 @@
     <EmbeddedResource Remove="FlubuCore.Ssh.Tasks\**" />
     <EmbeddedResource Remove="FlubuCore.LiteDb\**" />
     <EmbeddedResource Remove="FlubuCore.Runner\**" />
-    <EmbeddedResource Remove="FlubuCore.TaskGenerator.Tests\**" />
-    <EmbeddedResource Remove="FlubuCore.TaskGenerator\**" />
     <EmbeddedResource Remove="FlubuCore.Templating\**" />
     <EmbeddedResource Remove="FlubuCore.Tests\**" />
     <EmbeddedResource Remove="FlubuCore.Tool\**" />
@@ -118,8 +114,6 @@
     <None Remove="FlubuCore.Ssh.Tasks\**" />
     <None Remove="FlubuCore.LiteDb\**" />
     <None Remove="FlubuCore.Runner\**" />
-    <None Remove="FlubuCore.TaskGenerator.Tests\**" />
-    <None Remove="FlubuCore.TaskGenerator\**" />
     <None Remove="FlubuCore.Templating\**" />
     <None Remove="FlubuCore.Tests\**" />
     <None Remove="FlubuCore.Tool\**" />

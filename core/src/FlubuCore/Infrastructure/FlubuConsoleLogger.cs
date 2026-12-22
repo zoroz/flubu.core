@@ -7,7 +7,6 @@ using System.Text;
 using FlubuCore.Context;
 using FlubuCore.Infrastructure.ColorfulConsole;
 using Microsoft.Extensions.Logging;
-using Pastel;
 
 namespace FlubuCore.Infrastructure
 {
@@ -156,12 +155,12 @@ namespace FlubuCore.Infrastructure
                 {
                     if (!DisableColloredLogging && !string.IsNullOrEmpty(timeMark))
                     {
-                        timeMark = timeMark.Pastel(Color.Magenta);
+                        timeMark = timeMark.WithColor(Color.Magenta);
                     }
 
                     if (_useColor && !DisableColloredLogging)
                     {
-                        ColorfulConsole.Write($"{timeMark}{indentation}{logMessage.Pastel(Color)}", _defaultConsoleColor, _defaultConsoleColor);
+                        ColorfulConsole.Write($"{timeMark}{indentation}{logMessage.WithColor(Color)}", _defaultConsoleColor, _defaultConsoleColor);
                     }
                     else
                     {
