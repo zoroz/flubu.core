@@ -58,6 +58,8 @@ public class BuildScript : DefaultBuildScript
         context.LogInfo($"Configuration: {Configuration}");
     }
 
+    // The plugins target only creates the tasks to prove the plugin packages load; running them would need IIS and an SSH host.
+#pragma warning disable FlubuCore_Execute_002 // Missing Execute call on task
     private void CheckPlugins(ITaskContext context)
     {
         var iis = context.Tasks().IisTasks().CreateAppPoolTask("SampleAppPool");
@@ -66,4 +68,5 @@ public class BuildScript : DefaultBuildScript
         var ssh = context.CoreTasks().LinuxTasks().SshCommand("localhost", "user", "password");
         context.LogInfo($"SSH plugin: created {ssh.GetType().FullName}");
     }
+#pragma warning restore FlubuCore_Execute_002
 }

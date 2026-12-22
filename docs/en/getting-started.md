@@ -38,30 +38,15 @@ public class MyBuildScript : DefaultBuildScript
 ```
 
 <a name="Run-build-script-Core"></a>
-#### Run build script in .NET core with dotnet CLI tool
+#### Run build script in .NET core with the flubu local tool
 
-- Add [dotnet-flubu] as Dotnet tool to csproj or xproj(project.json). No need if u installed FlubuCore with template
+`DotNetCliToolReference` / `project.json` tools (`dotnet-flubu`) are no longer supported by the .NET SDK; use the FlubuCore.Tool dotnet tool instead, as a local tool pinned in your repository:
 
-csproj:
-```xml
-<ItemGroup>
-    <DotNetCliToolReference Include="dotnet-flubu" Version="1.7.0" />
-</ItemGroup>
-```
-project.json:
-```json
-"tools": {
-        "dotnet-flubu": {
-            "version": "1.7.0"          
-        }
-    }
-```
+- Run `dotnet new tool-manifest` in the repository root (once), then `dotnet tool install FlubuCore.Tool`.
+- Run `dotnet flubu help`. There you will see besides default commands the compile command that we just added.
+- Run `dotnet flubu compile`. This command will compile your solution.
 
-- Run `dotnet restore`. This command will restore dotnet-flubu package and add it to dotnet tool commands.
-
-- Run `dotnet flubu help`. There you will see besided default commands the compile command that we just added.
-
-- Run `dotnet flubu compile` This command will compile your solution.
+Others then only need `dotnet tool restore`. [samples/SimpleBuild](https://github.com/dotnetcore/FlubuCore/tree/develop/samples/SimpleBuild) is a complete example.
 
 <a name="Run-build-script-core-with-global-tool"></a>
 #### Run build script in .NET core with local or global tool

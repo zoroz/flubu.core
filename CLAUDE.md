@@ -13,7 +13,7 @@ The code is split into independent parts, each with its own `src/` folder, solut
 | `core/src` | `flubu.slnx` | `FlubuCore`, runner (`dotnet-flubu`, `FlubuCore.Tool`), task plugins `FlubuCore.Iis.Tasks` / `FlubuCore.Ssh.Tasks`, `FlubuCore.ConsoleTestApp`, tests, VS extension |
 | `webapi/src` | `FlubuCore.WebApi.slnx` | `FlubuCore.WebApi` (server), `FlubuCore.WebApi.Client` / `.Model`, `FlubuCore.WebApi.Tasks` (plugin), `FlubuCore.LiteDb`, `.Updater`, `.Tests`, `Deploy` |
 | `analyzers/src` | `FlubuCore.Analyzers.slnx` | `FlubuCore.Analyzers`, `.Tests` |
-| `template/src` | `BuildScript.slnx` | `dotnet new` template (`FlubuCore.Template.nuspec`, packed by hand with the bundled `NuGet.exe`) |
+| `template/src` | `BuildScript.slnx` | `dotnet new` template (`FlubuCore.Template.nuspec`, packed by hand with the bundled `NuGet.exe`); its `BuildScript.csproj` (`netstandard2.0`, `FlubuCore` + `FlubuCore.Analyzers`) should match `samples/SimpleBuild`, and its versions are bumped by hand with each release |
 
 Solutions use the XML `.slnx` format (needs .NET SDK 9.0.200+ / Visual Studio 17.13+ / a current Rider); add projects with `dotnet sln <file>.slnx add <project>`. The `.sln` files under `core/src/FlubuCore.Tests/TestData` are test inputs for FlubuCore's solution parser, not solutions to open.
 
@@ -21,7 +21,6 @@ Solutions use the XML `.slnx` format (needs .NET SDK 9.0.200+ / Visual Studio 17
 
 The parts never reference each other's projects; they depend on each other only through NuGet packages:
 - `webapi` references the `FlubuCore` package (fixed version in `FlubuCore.WebApi.Tasks.csproj` and `Deploy.csproj`; the server gets it through the Tasks project), kept equal to the version in the root `CHANGELOG.md`. FlubuCore doesn't depend on anything in `webapi`. Before a FlubuCore version is on nuget.org, `flubu pack.local` in `core/src` packs `FlubuCore` / `FlubuCore.Tool` into the git-ignored root `local-feed/` folder, which `webapi/src/NuGet.config` lists as a package source. After repacking the same version, delete `~/.nuget/packages/flubucore/<version>` so restore picks up the new package.
-- `core` references the `FlubuCore.Analyzers` package.
 
 `docs/` + `mkdocs.yml` is the documentation site (`docs/en`, `docs/zh`).
 
@@ -31,7 +30,7 @@ Run build commands from the part's `src/` folder (core, webapi, analyzers); they
 
 - `core/src`: `flubu rebuild` (Windows) / `flubu rebuild.linux` (restore, tests excluding `Category=OnlyWindows`, package dotnet-flubu), `compile.linux`, `test.linux`, `pack`, `pack.local` (FlubuCore + FlubuCore.Tool into `local-feed/`), `merge` (net462 single-exe runner, Windows), `rebuild.server` (CI: everything + publish on AppVeyor `stable` branches)
 - `webapi/src`: `pack` (Model, Client, Tasks packages), `Publish.WebApi`, `fetch.runner` (takes `FlubuCore.Runner` of the referenced FlubuCore version from `local-feed/` or nuget.org for `flubu.exe` / `FlubuCore.dll`), `Package.WebApi` (deployment zips), `nuget.publish`, `rebuild.server`
-- `analyzers/src`: `pack`, `nuget.publish` (version = `PackageVersion` in `FlubuCore.Analyzers.csproj`)
+- `analyzers/src`: `pack`, `pack.local` (into `local-feed/`), `nuget.publish` (version = `PackageVersion` in `FlubuCore.Analyzers.csproj`; the csproj has `GeneratePackageOnBuild`, so plain `dotnet pack` packs the existing `bin/Release` output without building: the pack targets depend on `compile`)
 - Add `--nd` (no dependencies) to run just one target, as CI does: `flubu buildVersion --nd`, then `flubu compile.linux --nd`, etc.
 - Build scripts get only a default set of assembly references; for other framework assemblies (e.g. `System.Net.Http`, `System.IO.Compression`) add `[Reference("Type, Assembly")]` on the script class, as the webapi script does. Don't add one for an assembly the runner already references (since 10.1.0 that includes `System.Xml.Linq`): the duplicate makes its types ambiguous (CS0433).
 
@@ -66,7 +65,7 @@ StyleCop.Analyzers is enabled in `FlubuCore` and `FlubuCore.Tests` (each part ha
 - Runner: `FlubuCore/FlubuEntryPoint.cs` sets up DI, analyzes and compiles the script, then hands off to `ICommandExecutor`. `dotnet-flubu` (net48 exe) and `FlubuCore.Tool` (dotnet tool, `flubu` command) are thin `Program.cs` wrappers around it.
 - `FlubuCore.WebApi` (+ `.Updater`, `FlubuCore.LiteDb`, in `webapi/`): a web API for remotely uploading and running build/deploy scripts. It runs scripts in-process with the FlubuCore package version it references and registers its own DI (`AddCoreComponentsForWebApi`, incl. the web api task services). `FlubuCore.WebApi.Client` / `.Model` are the HTTP client and DTOs.
 - `FlubuCore.WebApi.Tasks` (in `webapi/`): plugin package with the web api tasks (`context.Tasks().FlubuWebApiTasks()`, an extension method in namespace `FlubuCore.Context`; task namespaces `FlubuCore.Tasks.FlubuWebApi` as before they left core in 11.0). `WebApiTasksPlugin` registers its services; tests in `FlubuCore.WebApi.Tests/TasksTests`.
-- `FlubuCore.Analyzers` (in `analyzers/`): Roslyn analyzers that validate build-script usage (e.g. attributes on script properties). FlubuCore consumes them only as the `FlubuCore.Analyzers` NuGet package, never as a project reference, so analyzer changes reach FlubuCore only after a new analyzers package is published and FlubuCore's package version is bumped.
+- `FlubuCore.Analyzers` (in `analyzers/`): Roslyn analyzers that validate build-script usage (e.g. attributes on script properties). Nothing in the repo references the analyzers project: build scripts get them as the `FlubuCore.Analyzers` NuGet package referenced directly in the script csproj (`PrivateAssets="all"`, as in the `dotnet new` template and `samples/SimpleBuild`); FlubuCore itself doesn't depend on it (since 11.0). The runner skips such asset-less packages when it resolves the script csproj's references.
 - Generated task wrappers: files with an `// <auto-generated />` header (e.g. `core/src/FlubuCore/Tasks/Docker/*`) came from the Scripty-based `FlubuCore.TaskGenerator`, retired in 11.0 (in git history before that). They are now maintained by hand; the classes are `partial`, so put hand-written additions in a separate file.
 - `template/src`: the `dotnet new` template package for a new build script. `webapi/src/Deploy/`: deployment script bundled into the WebApi packages. `Flubu.VisualStudio`: VS Task Runner extension (legacy, net452).
 

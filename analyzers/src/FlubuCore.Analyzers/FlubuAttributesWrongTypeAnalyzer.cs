@@ -16,6 +16,12 @@ namespace FlubuClore.Analyzer
 
         private const string Category = "WrongType";
 
+        private const string BuildVersionType = "FlubuCore.Tasks.Versioning.BuildVersion";
+
+        private const string GitVersionType = "FlubuCore.Tasks.Versioning.GitVersion";
+
+        private const string VsSolutionType = "FlubuCore.Tasks.Solution.VSSolutionBrowsing.VSSolution";
+
         private static readonly LocalizableString WrongPropertyTypeTitle = "Wrong property type";
 
         private static readonly LocalizableString WrongPropertyTypeMessageFormat =
@@ -24,9 +30,26 @@ namespace FlubuClore.Analyzer
         private static readonly LocalizableString WrongPropertyTypeDescription =
             "Wrong property type in combination with attribute.";
 
-        private static DiagnosticDescriptor _wrongPropertyType = new DiagnosticDescriptor(DiagnosticId,
+        private static readonly DiagnosticDescriptor _wrongPropertyType = new DiagnosticDescriptor(DiagnosticId,
             WrongPropertyTypeTitle, WrongPropertyTypeMessageFormat, Category, DiagnosticSeverity.Error,
             isEnabledByDefault: true, description: WrongPropertyTypeDescription);
+
+        /// <summary>
+        /// Attribute name (without the Attribute suffix) -> the property type FlubuCore requires for it at runtime
+        /// (see BuildPropertiesSession.ValidateBuildPropertyType and ScriptProperties).
+        /// </summary>
+        private static readonly Dictionary<string, string> RequiredTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "ProductId", "string" },
+            { "SolutionFileName", "string" },
+            { "BuildConfiguration", "string" },
+            { "BuildDir", "string" },
+            { "BuildVersion", BuildVersionType },
+            { "FetchBuildVersionFromFile", BuildVersionType },
+            { "GitVersion", GitVersionType },
+            { "VsSolution", VsSolutionType },
+            { "LoadSolution", VsSolutionType },
+        };
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         {
@@ -41,54 +64,43 @@ namespace FlubuClore.Analyzer
         private static void AnalyzeSymbol(SymbolAnalysisContext context)
         {
             var propertySymbol = (IPropertySymbol)context.Symbol;
-            var attributes = propertySymbol.GetAttributes();
-            if (attributes.Length == 0)
+            foreach (var attribute in propertySymbol.GetAttributes())
             {
-                return;
-            }
-
-            foreach (var attribute in attributes)
-            {
-                switch (attribute.AttributeClass.Name)
+                var attributeName = attribute.AttributeClass?.Name;
+                if (string.IsNullOrEmpty(attributeName))
                 {
-                    case "ProductId":
-                    case "ProductIdAttribute":
-                    case "SolutionFileName":
-                    case "SolutionFileNameAttribute":
-                    case "BuildConfiguration":
-                    case "BuildConfigurationAttribute":
-                    case "BuildDir":
-                    case "BuildDirAttribute":
-                    {
-                        var diagnostic = Diagnostic.Create(_wrongPropertyType, propertySymbol.Locations[0], attribute.AttributeClass.Name, "string");
-                        context.ReportDiagnostic(diagnostic);
-                    }
-
-                    break;
-                    case "BuildVersion":
-                    case "BuildVersionAttribute":
-                    case "GitVersion":
-                    case "GitVersionAttribute":
-                    case "FetchBuildVersionFromFile":
-                    case "FetchBuildVersionFromFileAttribute":
-                    {
-                        var diagnostic = Diagnostic.Create(_wrongPropertyType, propertySymbol.Locations[0], attribute.AttributeClass.Name, "BuildVersion");
-                        context.ReportDiagnostic(diagnostic);
-                    }
-
-                    break;
-                    case "VSSolution":
-                    case "VSSolutionAttribute":
-                    case "LoadSolutionAttribute":
-                    case "LoadSolution":
-                    {
-                        var diagnostic = Diagnostic.Create(_wrongPropertyType, propertySymbol.Locations[0], attribute.AttributeClass.Name, "VSSolution");
-                        context.ReportDiagnostic(diagnostic);
-                    }
-
-                        break;
+                    continue;
                 }
+
+                if (attributeName.EndsWith("Attribute", StringComparison.Ordinal))
+                {
+                    attributeName = attributeName.Substring(0, attributeName.Length - "Attribute".Length);
+                }
+
+                if (!RequiredTypes.TryGetValue(attributeName, out var requiredType))
+                {
+                    continue;
+                }
+
+                if (HasType(propertySymbol.Type, requiredType))
+                {
+                    continue;
+                }
+
+                var displayName = requiredType.Substring(requiredType.LastIndexOf('.') + 1);
+                var diagnostic = Diagnostic.Create(_wrongPropertyType, propertySymbol.Locations[0], attribute.AttributeClass.Name, displayName);
+                context.ReportDiagnostic(diagnostic);
             }
+        }
+
+        private static bool HasType(ITypeSymbol type, string requiredType)
+        {
+            if (requiredType == "string")
+            {
+                return type.SpecialType == SpecialType.System_String;
+            }
+
+            return type.ToDisplayString() == requiredType;
         }
     }
 }

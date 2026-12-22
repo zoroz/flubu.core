@@ -203,11 +203,10 @@ namespace FlubuCore.Scripting
                 {
                     ResolveDependencies(targetLib, targetLibraries, lockFile, packageFolders, assemblyReferences, resolvedDependencies);
                 }
-                else if (!hasCompileAssemblies)
-                {
-                    throw new ScriptException(
-                        $"Nuget package '{packageReference.Id}' '{packageReference.Version}' not found for framework {hostFramework.GetShortFolderName()}.");
-                }
+
+                // A restored package with no assemblies and no dependencies (e.g. an analyzer package such as
+                // FlubuCore.Analyzers) has nothing for the script to reference: restore itself fails for a package
+                // that does not support the framework, so there is nothing to report here.
             }
 
             return assemblyReferences;

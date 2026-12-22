@@ -8,7 +8,7 @@ using FlubuCore.Scripting.Attributes;
 
 /// <summary>
 /// Build script for FlubuCore.Analyzers.slnx. The analyzers are versioned (PackageVersion in FlubuCore.Analyzers.csproj)
-/// and published independently of FlubuCore; FlubuCore consumes them only as the FlubuCore.Analyzers NuGet package.
+/// and published independently of FlubuCore; build scripts reference the FlubuCore.Analyzers NuGet package directly.
 /// </summary>
 public class BuildScript : DefaultBuildScript
 {
@@ -33,11 +33,21 @@ public class BuildScript : DefaultBuildScript
             .SetDescription("Runs FlubuCore.Analyzers tests.")
             .AddCoreTask(x => x.Test().Project("FlubuCore.Analyzers.Tests/FlubuCore.Analyzers.Tests.csproj"));
 
+        // GeneratePackageOnBuild in the csproj makes `dotnet pack` pack the existing build output without building,
+        // so the pack targets depend on compile.
         var pack = context.CreateTarget("pack")
             .SetDescription("Packs FlubuCore.Analyzers nuget package.")
+            .DependsOn(compile)
             .AddCoreTask(x => x.Pack()
                 .Project(AnalyzersProject)
                 .OutputDirectory(Output));
+
+        context.CreateTarget("pack.local")
+            .SetDescription("Packs FlubuCore.Analyzers into the repository's local-feed folder, for build script projects to restore before the version is published.")
+            .DependsOn(compile)
+            .AddCoreTask(x => x.Pack()
+                .Project(AnalyzersProject)
+                .OutputDirectory(RootDirectory.CombineWith("../../local-feed")));
 
         context.CreateTarget("rebuild")
             .SetDescription("Rebuilds and tests the solution.")

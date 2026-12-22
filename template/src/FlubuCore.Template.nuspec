@@ -3,7 +3,7 @@
     <metadata>
         <id>FlubuCore.Template</id>
         <description>FlubuCore dotnet template.</description>
-	    <version>5.1.8</version>
+	    <version>11.0.0</version>
         <summary>FlubuCore is a cross platform build and deployment automation system for building projects and executing deployment scripts using C# code.</summary>
         <authors>Marko Zorec Zoro Zorec</authors>
         <licenseUrl>https://github.com/flubu-core/flubu.core/blob/master/LICENSE</licenseUrl>

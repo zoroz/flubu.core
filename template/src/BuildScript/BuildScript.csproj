@@ -1,14 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    Build script project: gives IntelliSense and analyzers, and tells the flubu runner which packages the script uses.
+    netstandard2.0 so the resolved assemblies load in both flubu.exe (.NET Framework 4.8) and the flubu dotnet tool.
+    Run the script with the flubu dotnet tool (dotnet tool install FlubuCore.Tool), e.g. `flubu compile`.
+  -->
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <TargetFramework>netstandard2.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FlubuCore" Version="10.1.0" />
+    <PackageReference Include="FlubuCore" Version="11.0.0" />
+    <PackageReference Include="FlubuCore.Analyzers" Version="2.0.1" PrivateAssets="all" />
   </ItemGroup>
 
-  <ItemGroup>
-    <DotNetCliToolReference Include="dotnet-flubu" Version="5.1.8" />
-  </ItemGroup>
 </Project>

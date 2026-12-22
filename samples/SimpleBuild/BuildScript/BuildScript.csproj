@@ -11,6 +11,8 @@
 
   <ItemGroup>
     <PackageReference Include="FlubuCore" Version="11.0.0" />
+    <!-- Build-script analyzers (IDE/compile diagnostics only), not used by the flubu runner. -->
+    <PackageReference Include="FlubuCore.Analyzers" Version="2.0.1" PrivateAssets="all" />
     <PackageReference Include="FlubuCore.Iis.Tasks" Version="11.0.0" />
     <PackageReference Include="FlubuCore.Ssh.Tasks" Version="11.0.0" />
   </ItemGroup>

@@ -192,7 +192,7 @@ public class BuildScript : DefaultBuildScript
 
 * [Shell tab completion](https://flubucore.dotnetcore.xyz/build-script-runner/#shell-tab-completion) for bash, zsh, PowerShell, and fish. Get target and option completions directly in your terminal without entering interactive mode.
 
-* Improved developer experience with FlubuCore custom analyzers.
+* Improved developer experience with FlubuCore custom analyzers. Add the `FlubuCore.Analyzers` package to your build script project (`<PackageReference Include="FlubuCore.Analyzers" Version="2.0.1" PrivateAssets="all" />`; the `dotnet new` template already does). FlubuCore itself no longer brings it in.
 
 ![FlubuCore analyzers in action](https://raw.githubusercontent.com/flubu-core/flubu.core/master/assets/FlubuCoreCustomAnalyzerDemo.png)
 
