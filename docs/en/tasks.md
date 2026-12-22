@@ -47,7 +47,7 @@ Here you can find list of FlubuCore built in tasks with short description. Each 
 |T4TemplateTask|Generate T4 template with TextTransform.exe utility..|
 |GitTasks|Git Clone, Add, Commit, Pull, Push, Tag, RemoveFiles tasks.|
 |DockerTasks|Build, Run, Stop Remove Container, Remove Image and all other tasks for coresponding docker cli commands. All tasks are genereated from offical docker documentation. |
-|FlubuWebApiTasks|Various flubu web api client tasks.|
+|FlubuWebApiTasks|Various flubu web api client tasks. Since FlubuCore 11 they are in the `FlubuCore.WebApi.Tasks` plugin package: reference it from the script, e.g. `[NugetPackage("FlubuCore.WebApi.Tasks", "11.0.0")]`.|
 
 ### **.net core Tasks** 
 | Task name | Description |

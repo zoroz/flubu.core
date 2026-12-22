@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net462</TargetFrameworks>
+    <AssemblyName>FlubuCore.WebApi.Tasks</AssemblyName>
+    <RootNamespace>FlubuCore</RootNamespace>
+    <WarningsAsErrors>true</WarningsAsErrors>
+    <PackageId>FlubuCore.WebApi.Tasks</PackageId>
+    <Authors>Marko Zorec;Zoro Zorec;</Authors>
+    <PackageTags>dotnet;flubu;flubucore;build;builder;script;buildscript;automation;webapi;deployment</PackageTags>
+    <PackageLicenseUrl>https://opensource.org/licenses/MIT</PackageLicenseUrl>
+    <PackageProjectUrl>https://github.com/dotnetcore/FlubuCore</PackageProjectUrl>
+    <PackageReleaseNotes>https://github.com/dotnetcore/FlubuCore/blob/master/CHANGELOG.md</PackageReleaseNotes>
+    <CodeAnalysisRuleSet>..\stylecop.ruleset</CodeAnalysisRuleSet>
+    <NoWarn>1701;1702;1705;1591;1573;1572;1574</NoWarn>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>
+     FlubuCore plugin with tasks for the FlubuCore web api server: upload packages and scripts, execute scripts, get token, download and delete reports.
+     Reference it from a build script (e.g. [NugetPackage("FlubuCore.WebApi.Tasks", "x.y.z")] or a PackageReference) and use context.Tasks().FlubuWebApiTasks().
+
+     Documentation can be found at: https://github.com/dotnetcore/FlubuCore
+    </Description>
+    <Version>11.0.0</Version>
+    <AssemblyVersion>11.0.0.0</AssemblyVersion>
+    <FileVersion>11.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FlubuCore" Version="11.0.0" />
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FlubuCore.WebApi.Client\FlubuCore.WebApi.Client.csproj" />
+    <ProjectReference Include="..\FlubuCore.WebApi.Model\FlubuCore.WebApi.Model.csproj" />
+  </ItemGroup>
+</Project>

@@ -29,7 +29,7 @@ for:
   before_build:
   - ps: dotnet tool install --global FlubuCore.Tool --version 5.1.8
   build_script:
-  - ps: cd src
+  - ps: cd core/src
   - ps: flubu rebuild
 - matrix:
     only:
@@ -37,5 +37,5 @@ for:
   before_build:
   - sh: dotnet tool install --global FlubuCore.Tool --version 5.1.8
   build_script:
-  - sh: cd src
+  - sh: cd core/src
   - sh: flubu Rebuild.Linux

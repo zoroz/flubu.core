@@ -74,3 +74,49 @@ namespace FlubuCore.Context.FluentInterface.Interfaces
 
 * you can see whole example plugin code [here](https://github.com/flubu-core/examples/tree/master/FlubuCustomTaskPluginAndLoadAssembliesFromDirectoryExample)
  
+### **Using FlubuCore services in plugin tasks (dependency injection)**
+
+Plugin tasks can get services from FlubuCore's dependency injection container through their constructor, the same way built-in tasks do.
+Create the task with `Context.CreateTask<T>()` in the extension method instead of `new`: constructor parameters that are registered in the container are injected, the remaining ones are taken from the arguments you pass. The task type itself doesn't have to be registered.
+
+```c#
+public class ExampleFlubuPluginTask : TaskBase<int, ExampleFlubuPluginTask>
+{
+    private readonly IHttpClientFactory _httpClientFactory; // FlubuCore service
+    private readonly IMyPluginService _myService;          // plugin service, see below
+    private readonly string _message;                      // passed by the extension method
+
+    public ExampleFlubuPluginTask(IHttpClientFactory httpClientFactory, IMyPluginService myService, string message)
+    {
+        ...
+    }
+}
+
+namespace FlubuCore.Context.FluentInterface.Interfaces
+{
+   public static class TaskFluentInterfaceExtension
+   {
+        public static ExampleFlubuPluginTask ExampleFlubuPluginTask(this ITaskFluentInterface flubu, string message)
+        {
+            return flubu.Context.CreateTask<ExampleFlubuPluginTask>(message);
+        }
+   }
+}
+```
+
+To register the plugin's own services, implement `IFlubuPlugin` and declare it with an assembly attribute. FlubuCore finds it in every plugin loaded with the build script (csproj reference, `[NugetPackage]`, `[Assembly]`, FlubuLib directory or the `-ass` option) and calls it before the build script's `ConfigureServices`, so a script can still replace any registration of the plugin.
+
+```c#
+[assembly: FlubuPlugin(typeof(ExamplePlugin))]
+
+public class ExamplePlugin : IFlubuPlugin
+{
+    public void ConfigureServices(IServiceCollection services)
+    {
+        services.AddSingleton<IMyPluginService, MyPluginService>();
+    }
+}
+```
+
+!!! Note
+    `Context.CreateTask` and `IFlubuPlugin` require a FlubuCore runner that supports them; older runners fail with `MissingMethodException`. Plugin services are registered by the flubu runner (`flubu`, `dotnet flubu`); the web api does not call `IFlubuPlugin.ConfigureServices`.

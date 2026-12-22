@@ -34,7 +34,7 @@
 					 }
 	```
 
-	In this sample `Do` actually adds  [DoTask](https://github.com/dotnetcore/FlubuCore/blob/master/src/FlubuCore/Tasks/DoTask.cs) to the target. When target is executed Flubu executes `DoTask`. DoTask in above example invokes Anonymous method which was assigned to the Action delegate (first parameter in Do Method). 
+	In this sample `Do` actually adds  [DoTask](https://github.com/dotnetcore/FlubuCore/blob/master/core/src/FlubuCore/Tasks/DoTask.cs) to the target. When target is executed Flubu executes `DoTask`. DoTask in above example invokes Anonymous method which was assigned to the Action delegate (first parameter in Do Method). 
 	Flubu can not execute by itself tasks in the anonymous method you have to call `Execute()` method manually. 
 		
 ??? question "Can I get output of the program, process or command that I am executing with Flubu?"

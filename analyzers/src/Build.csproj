@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build script project for FlubuCore.Analyzers.sln. Run targets from this folder with `flubu <target>`. -->
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <AssemblyName>Build</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="BuildScript\BuildScript.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FlubuCore" Version="10.0.1" />
+  </ItemGroup>
+</Project>

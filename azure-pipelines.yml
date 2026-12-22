@@ -21,13 +21,13 @@ jobs:
     displayName: Install flubu
   - script: flubu buildVersion --nd
     displayName: buildVersion
-    workingDirectory: src
+    workingDirectory: core/src
   - script: flubu compile --nd
     displayName: compile
-    workingDirectory: src
+    workingDirectory: core/src
   - script: flubu test --nd
     displayName: test
-    workingDirectory: src
+    workingDirectory: core/src
 - job: ubuntu_latest
   pool:
     vmimage: ubuntu-latest
@@ -40,16 +40,16 @@ jobs:
     displayName: Install flubu
   - script: flubu buildVersion --nd
     displayName: buildVersion
-    workingDirectory: src
+    workingDirectory: core/src
   - script: flubu compile.linux --nd
     displayName: compile.linux
-    workingDirectory: src
+    workingDirectory: core/src
   - script: flubu test.linux --nd
     displayName: test.linux
-    workingDirectory: src
+    workingDirectory: core/src
   - script: flubu package.DotnetFlubu --nd
     displayName: package.DotnetFlubu
-    workingDirectory: src
+    workingDirectory: core/src
 - job: macOs_latest
   pool:
     vmimage: macOs-latest
@@ -62,13 +62,13 @@ jobs:
     displayName: Install flubu
   - script: flubu buildVersion --nd
     displayName: buildVersion
-    workingDirectory: src
+    workingDirectory: core/src
   - script: flubu compile.linux --nd
     displayName: compile.linux
-    workingDirectory: src
+    workingDirectory: core/src
   - script: flubu test.linux --nd
     displayName: test.linux
-    workingDirectory: src
+    workingDirectory: core/src
   - script: flubu package.DotnetFlubu --nd
     displayName: package.DotnetFlubu
-    workingDirectory: src
+    workingDirectory: core/src

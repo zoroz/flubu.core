@@ -502,6 +502,7 @@ All of them can be overriden.
  You can pass command line arguments, settings from json configuration file or environment variables to your build script properties by adding FromArg attribute to property. 
 
 ```C#
+[NugetPackage("FlubuCore.WebApi.Tasks", "11.0.0")] // web api tasks are a plugin package since FlubuCore 11
 public class SimpleScript : DefaultBuildScript
 {
     [FromArg("sn", "If true app is deployed on second node. Otherwise not.")]

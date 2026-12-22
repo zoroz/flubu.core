@@ -20,16 +20,16 @@ jobs:
     - name: Install Flubu
       run: dotnet tool install --global FlubuCore.Tool --version 5.1.8
     - name: buildVersion
-      working-directory: src
+      working-directory: core/src
       run: flubu buildVersion --nd
     - name: compile.linux
-      working-directory: src
+      working-directory: core/src
       run: flubu compile.linux --nd
     - name: test.linux
-      working-directory: src
+      working-directory: core/src
       run: flubu test.linux --nd
     - name: package.DotnetFlubu
-      working-directory: src
+      working-directory: core/src
       run: flubu package.DotnetFlubu --nd
   ubuntu-latest:
     name: ubuntu-latest
@@ -40,16 +40,16 @@ jobs:
     - name: Install Flubu
       run: dotnet tool install --global FlubuCore.Tool --version 5.1.8
     - name: buildVersion
-      working-directory: src
+      working-directory: core/src
       run: flubu buildVersion --nd
     - name: compile.linux
-      working-directory: src
+      working-directory: core/src
       run: flubu compile.linux --nd
     - name: test.linux
-      working-directory: src
+      working-directory: core/src
       run: flubu test.linux --nd
     - name: package.DotnetFlubu
-      working-directory: src
+      working-directory: core/src
       run: flubu package.DotnetFlubu --nd
   macos-latest:
     name: macos-latest
@@ -60,14 +60,14 @@ jobs:
     - name: Install Flubu
       run: dotnet tool install --global FlubuCore.Tool --version 5.1.8
     - name: buildVersion
-      working-directory: src
+      working-directory: core/src
       run: flubu buildVersion --nd
     - name: compile.linux
-      working-directory: src
+      working-directory: core/src
       run: flubu compile.linux --nd
     - name: test.linux
-      working-directory: src
+      working-directory: core/src
       run: flubu test.linux --nd
     - name: package.DotnetFlubu
-      working-directory: src
+      working-directory: core/src
       run: flubu package.DotnetFlubu --nd

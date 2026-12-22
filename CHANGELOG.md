@@ -1,3 +1,7 @@
+## FlubuCore 11.0.0.0
+- Breaking: web api tasks (`context.Tasks().FlubuWebApiTasks()`) moved out of FlubuCore into the `FlubuCore.WebApi.Tasks` plugin package. Reference it from the build script (`[NugetPackage("FlubuCore.WebApi.Tasks", "11.0.0")]` or a csproj PackageReference); namespaces are unchanged. FlubuCore no longer depends on FlubuCore.WebApi.Client and FlubuCore.WebApi.Model.
+- Plugins can use FlubuCore's dependency injection: implement `IFlubuPlugin`, register it with `[assembly: FlubuPlugin(typeof(...))]`, and create tasks with `context.CreateTask<T>(args)` (also available as `Context` on the task fluent interfaces).
+
 ## FlubuCore 10.0.1.0
 - Fixed CaptureOutput on RunProgramTask
 
