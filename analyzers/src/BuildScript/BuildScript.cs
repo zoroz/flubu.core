@@ -10,7 +10,6 @@ using FlubuCore.Scripting.Attributes;
 /// Build script for FlubuCore.Analyzers.slnx. The analyzers are versioned (PackageVersion in FlubuCore.Analyzers.csproj)
 /// and published independently of FlubuCore; FlubuCore consumes them only as the FlubuCore.Analyzers NuGet package.
 /// </summary>
-[Reference("System.Xml.Linq.XDocument, System.Xml.Linq")]
 public class BuildScript : DefaultBuildScript
 {
     private const string AnalyzersProject = "FlubuCore.Analyzers/FlubuCore.Analyzers.csproj";

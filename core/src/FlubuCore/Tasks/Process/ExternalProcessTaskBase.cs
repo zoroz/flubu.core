@@ -131,7 +131,7 @@ namespace FlubuCore.Tasks.Process
             return this as TTask;
         }
 
-        protected virtual void WithArgumentsKeyFromAttribute(bool maskArg = false, [CallerMemberName]string memberName = "")
+        protected virtual void WithArgumentsKeyFromAttribute(bool maskArg = false, [CallerMemberName] string memberName = "")
         {
             var allKeys = GetAllKeysFromAttribute(memberName);
             var firstKey = allKeys.First();
@@ -143,7 +143,7 @@ namespace FlubuCore.Tasks.Process
             _arguments.Add(new Argument(firstKey, null, false, maskArg));
         }
 
-        protected virtual void WithArgumentsKeyFromAttribute(string value, bool maskArg = false, string separator = null, [CallerMemberName]string memberName = "")
+        protected virtual void WithArgumentsKeyFromAttribute(string value, bool maskArg = false, string separator = null, [CallerMemberName] string memberName = "")
         {
             if (separator == null)
             {
@@ -160,7 +160,7 @@ namespace FlubuCore.Tasks.Process
             _arguments.Add(new Argument(firstKey, value, true, maskArg, separator));
         }
 
-        protected string GetFirstKeyFromAttribute([CallerMemberName]string memberName = "")
+        protected string GetFirstKeyFromAttribute([CallerMemberName] string memberName = "")
         {
             var attribute = GetArgKeyAttribute(memberName);
             return attribute.Keys[0];

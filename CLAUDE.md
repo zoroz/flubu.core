@@ -28,13 +28,13 @@ The parts never reference each other's projects; they depend on each other only 
 
 ## Build and test
 
-Run build commands from the part's `src/` folder (core, webapi, analyzers); they need a flubu runner compatible with the `FlubuCore` version in that part's `Build.csproj` (currently 10.0.1: `dotnet tool install --global FlubuCore.Tool --version 10.0.1`; the CI configs still install 5.1.8). Every part has `rebuild` (default: compile + tests), `compile`, `test`.
+Run build commands from the part's `src/` folder (core, webapi, analyzers); they need a flubu runner compatible with the `FlubuCore` version in that part's `Build.csproj` (currently 10.1.0: `dotnet tool install --global FlubuCore.Tool --version 10.1.0`; the CI configs still install 5.1.8). Every part has `rebuild` (default: compile + tests), `compile`, `test`.
 
 - `core/src`: `flubu rebuild` (Windows) / `flubu rebuild.linux` (restore, tests excluding `Category=OnlyWindows`, package dotnet-flubu), `compile.linux`, `test.linux`, `pack`, `pack.local` (FlubuCore + FlubuCore.Tool into `local-feed/`), `merge` (net462 single-exe runner, Windows), `rebuild.server` (CI: everything + publish on AppVeyor `stable` branches)
 - `webapi/src`: `pack` (Model, Client, Tasks packages), `Publish.WebApi`, `fetch.runner` (takes `FlubuCore.Runner` of the referenced FlubuCore version from `local-feed/` or nuget.org for `flubu.exe` / `FlubuCore.dll`), `Package.WebApi` (deployment zips), `nuget.publish`, `rebuild.server`
 - `analyzers/src`: `pack`, `nuget.publish` (version = `PackageVersion` in `FlubuCore.Analyzers.csproj`)
 - Add `--nd` (no dependencies) to run just one target, as CI does: `flubu buildVersion --nd`, then `flubu compile.linux --nd`, etc.
-- Build scripts get only a default set of assembly references; for other framework assemblies (e.g. `System.Xml.Linq`, `System.Net.Http`) add `[Reference("Type, Assembly")]` on the script class, as the webapi and analyzers scripts do.
+- Build scripts get only a default set of assembly references; for other framework assemblies (e.g. `System.Net.Http`, `System.IO.Compression`) add `[Reference("Type, Assembly")]` on the script class, as the webapi script does. Don't add one for an assembly the runner already references (since 10.1.0 that includes `System.Xml.Linq`): the duplicate makes its types ambiguous (CS0433).
 
 Plain dotnet CLI also works for day-to-day work:
 

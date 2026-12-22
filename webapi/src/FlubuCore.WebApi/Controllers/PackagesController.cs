@@ -94,7 +94,7 @@ namespace FlubuCore.WebApi.Controllers
         [SwaggerResponse(401)]
         [SwaggerResponse(500, Type = typeof(ErrorModel), Description = "Internal Server error occured.")]
         [HttpDelete]
-        public IActionResult CleanPackagesDirectory([FromBody]CleanPackagesDirectoryRequest request)
+        public IActionResult CleanPackagesDirectory([FromBody] CleanPackagesDirectoryRequest request)
         {
             var uploadDirectory = Path.Combine(_hostEnvironment.ContentRootPath, "Packages");
 

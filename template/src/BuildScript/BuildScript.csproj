@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FlubuCore" Version="5.1.8" />
+    <PackageReference Include="FlubuCore" Version="10.1.0" />
   </ItemGroup>
 
   <ItemGroup>

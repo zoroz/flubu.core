@@ -84,7 +84,7 @@ namespace FlubuCore.Packaging
             _filter = filter;
         }
 
-        private ICompositeFilesSource ProcessPrivate (
+        private ICompositeFilesSource ProcessPrivate(
             ICompositeFilesSource compositeFilesSource,
             bool isRoot)
         {

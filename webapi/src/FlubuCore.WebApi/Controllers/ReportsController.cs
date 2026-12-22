@@ -40,7 +40,7 @@ namespace FlubuCore.WebApi.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpPost("download")]
-        public IActionResult DownloadReports([FromBody]DownloadReportsRequest request)
+        public IActionResult DownloadReports([FromBody] DownloadReportsRequest request)
         {
             string downloadDirectory = Path.Combine(_hostEnvironment.ContentRootPath, "Reports");
 
@@ -90,7 +90,7 @@ namespace FlubuCore.WebApi.Controllers
         /// <param name="request"></param>
         /// <returns></returns>
         [HttpDelete("download")]
-        public IActionResult CleanPackagesDirectory([FromBody]CleanPackagesDirectoryRequest request)
+        public IActionResult CleanPackagesDirectory([FromBody] CleanPackagesDirectoryRequest request)
         {
             var downloadDirectory = Path.Combine(_hostEnvironment.ContentRootPath, "Reports");
 

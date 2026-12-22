@@ -147,7 +147,7 @@
     <Compile Include="BuildScript.cs" Exclude="**;bin\**;obj\**;**\*.xproj;packages\**" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="FlubuCore" Version="10.0.1" />
+    <PackageReference Include="FlubuCore" Version="10.1.0" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\CHANGELOG.md">

@@ -76,7 +76,7 @@ namespace FlubuCore.WebApi.Client
             await SendAsync<Void>(null, memberName);
         }
 
-        internal async Task<TResponse> SendAsync<TResponse>(object request, [CallerMemberName]string memberName = "", string queryString = null)
+        internal async Task<TResponse> SendAsync<TResponse>(object request, [CallerMemberName] string memberName = "", string queryString = null)
             where TResponse : new()
         {
             var method = _methods[memberName];
@@ -122,7 +122,7 @@ namespace FlubuCore.WebApi.Client
             return await GetResponse<TResponse>(responseMessage);
         }
 
-        internal async Task<Stream> GetStreamAsync(object request, [CallerMemberName]string memberName = "")
+        internal async Task<Stream> GetStreamAsync(object request, [CallerMemberName] string memberName = "")
         {
             var method = _methods[memberName];
             var attribute = method.GetCustomAttribute<HttpAttribute>();

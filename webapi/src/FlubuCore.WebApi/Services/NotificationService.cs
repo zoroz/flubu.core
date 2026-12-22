@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using FlubuCore.WebApi.Configuration;
+using MailKit;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;
@@ -34,7 +35,7 @@ namespace FlubuCore.WebApi.Services
             {
                 client.Connect(_settings.SmtpServerHost, _settings.SmtpServerPort, false);
                 client.AuthenticationMechanisms.Remove("XOAUTH2");
-                await client.SendAsync(message);
+                await client.SendAsync(new SendRequest(message));
                 await client.DisconnectAsync(true);
             }
         }

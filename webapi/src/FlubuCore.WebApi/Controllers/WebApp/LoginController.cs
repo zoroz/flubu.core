@@ -31,7 +31,7 @@ namespace FlubuCore.WebApi.Controllers.WebApp
         }
 
         [HttpPost]
-        public async Task<ActionResult> Login([FromForm]LoginModel model)
+        public async Task<ActionResult> Login([FromForm] LoginModel model)
         {
             if (!ModelState.IsValid)
             {

@@ -17,7 +17,6 @@ using FlubuCore.Tasks.NetCore;
 /// FlubuCore.WebApi.Tasks plugin. FlubuCore is referenced as a NuGet package (same version as the CHANGELOG.md at the
 /// repository root); unreleased versions come from the local-feed folder, filled by `flubu pack.local` in core/src.
 /// </summary>
-[Reference("System.Xml.Linq.XDocument, System.Xml.Linq")]
 [Reference("System.Net.Http.HttpClient, System.Net.Http")]
 [Reference("System.IO.Compression.ZipArchive, System.IO.Compression")]
 [Reference("System.IO.Compression.ZipFileExtensions, System.IO.Compression.ZipFile")]

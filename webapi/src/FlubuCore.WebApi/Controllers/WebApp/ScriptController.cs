@@ -89,7 +89,7 @@ namespace FlubuCore.WebApi.Controllers.WebApp
 
         [HttpPost("Execute")]
         [EmailNotificationFilter(NotificationFilter.ExecuteScript)]
-        public IActionResult Execute([FromBody]ExecuteScript request)
+        public IActionResult Execute([FromBody] ExecuteScript request)
         {
             if (!_webAppSettings.AllowScriptExecution)
             {
