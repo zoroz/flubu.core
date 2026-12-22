@@ -49,7 +49,7 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
             _filter = new EmailNotificationFilterImpl(new NotificationFilter[0], _notificationService, _webApiOptions);
             await _filter.OnActionExecutionAsync(_context, Target);
 
-            _notificationService.DidNotReceive().SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
+            await _notificationService.DidNotReceive().SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
         }
 
         [Fact]
@@ -60,7 +60,7 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
             _filter = new EmailNotificationFilterImpl(new[] { NotificationFilter.FailedGetToken }, _notificationService, _webApiOptions);
             await _filter.OnActionExecutionAsync(_context, Target);
 
-            _notificationService.DidNotReceive().SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
+            await _notificationService.DidNotReceive().SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
         }
 
         [Fact]
@@ -72,7 +72,7 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
 
             await _filter.OnActionExecutionAsync(_context, Target);
 
-            _notificationService.Received(1).SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
+            await _notificationService.Received(1).SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
         }
 
         [Fact]
@@ -84,7 +84,7 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
 
             await _filter.OnActionExecutionAsync(_context, Target);
 
-            _notificationService.Received(1).SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
+            await _notificationService.Received(1).SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
         }
 
         [Fact]
@@ -96,7 +96,7 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
 
             await _filter.OnActionExecutionAsync(_context, Target);
 
-            _notificationService.Received(1).SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
+            await _notificationService.Received(1).SendEmailAsync(Arg.Any<string>(), Arg.Any<string>());
         }
 
         private Task<ActionExecutedContext> Target()

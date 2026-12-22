@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using FlubuCore.WebApi.Configuration;
 using FlubuCore.WebApi.Infrastructure;
+using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -46,8 +47,9 @@ namespace FlubuCore.WebApi
         {
             services.AddMvc(options =>
                 {
-                })
-                .AddFluentValidation(fv => fv.RegisterValidatorsFromAssemblyContaining<Startup>());
+                });
+            services.AddFluentValidationAutoValidation().AddFluentValidationClientsideAdapters();
+            services.AddValidatorsFromAssemblyContaining<Startup>();
 
             services.Configure<FormOptions>(x =>
             {

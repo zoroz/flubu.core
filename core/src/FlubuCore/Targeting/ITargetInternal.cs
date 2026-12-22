@@ -234,12 +234,12 @@ namespace FlubuCore.Targeting
         ITargetInternal SetAsHidden();
 
         /// <summary>
-        /// Add's the task to the target.
+        /// Add's the tasks to the target.
         /// </summary>
-        /// <param name="task">The task to be added.</param>
-        ITargetInternal AddTask(TaskGroup taskGroup, params ITask[] task);
+        /// <param name="tasks">The tasks to be added.</param>
+        ITargetInternal AddTask(TaskGroup taskGroup, params ITask[] tasks);
 
-        ITargetInternal AddTaskAsync(TaskGroup taskGroup, params ITask[] task);
+        ITargetInternal AddTaskAsync(TaskGroup taskGroup, params ITask[] tasks);
 
         ITargetInternal Must(Func<ITaskContext, bool> condition, string failMessage);
 

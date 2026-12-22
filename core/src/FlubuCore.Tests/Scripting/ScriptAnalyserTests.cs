@@ -62,16 +62,16 @@ namespace FlubuCore.Tests.Scripting
         }
 
         [Theory]
-        [InlineData("Foo\r\npublic interface SomeBuildScript : Base\r\n{\r\n}", "SomeBuildScript", false)]
-        [InlineData("Foo\r\npublic interface BuildScript    : Base\r\n{\r\n}", "BuildScript", false)]
-        [InlineData("Foo\r\npublic partial interface BuildScript    : Base\r\n{\r\n}", "BuildScript", true)]
-        [InlineData("Foo\r\npublic   interface Deploy : Base\r\n{\r\n}", "Deploy", false)]
-        [InlineData("Foo\r\npublic interface _LameScript123 \r\n{\r\n}", "_LameScript123", false)]
-        [InlineData("Foo\r\nbooo\r\npublic interface BuildScript", "BuildScript", false)]
-        [InlineData("Foo\r\npublic interface BuildScriptpartial    : Base\r\n{\r\n}", "BuildScriptpartial", false)]
-        [InlineData("interface _LameScript123 \r\n{\r\n}", "_LameScript123", false)]
-        [InlineData("protected interface _LameScript123 \r\n{\r\n}", "_LameScript123", false)]
-        public void GetInterfaceNameFromBuildScriptCodeTest(string code, string expectedInterfaceName, bool isPartial)
+        [InlineData("Foo\r\npublic interface SomeBuildScript : Base\r\n{\r\n}", "SomeBuildScript")]
+        [InlineData("Foo\r\npublic interface BuildScript    : Base\r\n{\r\n}", "BuildScript")]
+        [InlineData("Foo\r\npublic partial interface BuildScript    : Base\r\n{\r\n}", "BuildScript")]
+        [InlineData("Foo\r\npublic   interface Deploy : Base\r\n{\r\n}", "Deploy")]
+        [InlineData("Foo\r\npublic interface _LameScript123 \r\n{\r\n}", "_LameScript123")]
+        [InlineData("Foo\r\nbooo\r\npublic interface BuildScript", "BuildScript")]
+        [InlineData("Foo\r\npublic interface BuildScriptpartial    : Base\r\n{\r\n}", "BuildScriptpartial")]
+        [InlineData("interface _LameScript123 \r\n{\r\n}", "_LameScript123")]
+        [InlineData("protected interface _LameScript123 \r\n{\r\n}", "_LameScript123")]
+        public void GetInterfaceNameFromBuildScriptCodeTest(string code, string expectedInterfaceName)
         {
             InterfaceDirectiveProcessor pr = new InterfaceDirectiveProcessor();
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();

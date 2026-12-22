@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using FlubuCore.Tasks;
 using FlubuCore.Tasks.Process;
 using Microsoft.DotNet.Cli.Utils;
 using NSubstitute;
@@ -134,7 +135,7 @@ namespace FlubuCore.Tests.Tasks
 
             int res = task.CaptureOutput()
                           .CaptureErrorOutput()
-                          .DoNotLogOutput()
+                          .WithOutputLogLevel(LogLevel.None)
                           .Execute(Context);
 
             onOutput?.Invoke("output line 1");

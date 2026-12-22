@@ -128,7 +128,7 @@ namespace FlubuCore.BuildServers.Configurations.Models.GitHubActions
 
                 if (envVariables != default)
                 {
-                    job.Env = envVariables.Item2;
+                    job.Env = envVariables.variables;
                 }
 
                 job.AddStep(new NameStep

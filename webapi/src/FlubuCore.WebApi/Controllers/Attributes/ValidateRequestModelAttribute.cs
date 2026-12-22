@@ -14,11 +14,11 @@ namespace FlubuCore.WebApi.Controllers.Attributes
 {
     public class ValidateRequestModelAttribute : ActionFilterAttribute
     {
-        private readonly IValidatorFactory _validatorFactory;
+        private readonly IServiceProvider _serviceProvider;
 
-        public ValidateRequestModelAttribute(IValidatorFactory validatorFactory)
+        public ValidateRequestModelAttribute(IServiceProvider serviceProvider)
         {
-            _validatorFactory = validatorFactory;
+            _serviceProvider = serviceProvider;
             Order = 3;
         }
 
@@ -34,7 +34,7 @@ namespace FlubuCore.WebApi.Controllers.Attributes
             }
 
             var request = context.ActionArguments["request"];
-            var validator = _validatorFactory.GetValidator(request.GetType());
+            var validator = (IValidator)_serviceProvider.GetService(typeof(IValidator<>).MakeGenericType(request.GetType()));
 
             if (validator == null)
             {

@@ -19,7 +19,7 @@ namespace FlubuCore.Analyzers
         private static readonly LocalizableString FirstTargetParameterTitle = "Wrong first parameter";
 
         private static readonly string FirstTargetParameterMessageFormat =
-            "First parameter in method '{0}' must be of type ITarget.";
+            "First parameter in method '{0}' must be of type ITarget";
 
         private static readonly string FirstTargetParameterDescription =
             "First paramter in method must be of type ITarget.";
@@ -27,7 +27,7 @@ namespace FlubuCore.Analyzers
         private static readonly string ParameterCountTitle = "Wrong parameter count";
 
         private static readonly LocalizableString ParameteCountMessageFormat =
-            "Parameters count in attribute and  method '{0}' must be the same.";
+            "Parameters count in attribute and method '{0}' must be the same";
 
         private static readonly LocalizableString ParameterCountDescription =
             "Parametrs count in method and attribute must be the same.";
@@ -35,7 +35,7 @@ namespace FlubuCore.Analyzers
         private static readonly LocalizableString ParameterTypeNotSameTitle = "Wrong parameter type";
 
         private static readonly LocalizableString ParameterTypeNotSameMessageFormat =
-            "Parameter must be of same type as '{0}' method parameter '{1}'.";
+            "Parameter must be of same type as '{0}' method parameter '{1}'";
 
         private static readonly LocalizableString ParameterTypeNotSameDescription =
             "Target parameter must be of same type as method parameter.";
@@ -63,6 +63,8 @@ namespace FlubuCore.Analyzers
 
         public override void Initialize(AnalysisContext context)
         {
+            context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+            context.EnableConcurrentExecution();
             context.RegisterSymbolAction(AnalyzeSymbol, SymbolKind.Method);
         }
 

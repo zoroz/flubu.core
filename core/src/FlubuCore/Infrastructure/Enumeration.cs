@@ -43,6 +43,8 @@ namespace FlubuCore.Infrastructure
             return typeMatches && valueMatches;
         }
 
+        public override int GetHashCode() => Id.GetHashCode();
+
         public int CompareTo(object obj) => Id.CompareTo(((Enumeration)obj).Id);
     }
 }

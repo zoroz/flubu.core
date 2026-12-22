@@ -173,8 +173,8 @@ namespace FlubuCore.Tests.Context
             ITarget t = _fluent.AddCoreTask(x => x.Build()).AddCoreTask(x => x.Clean()).When(c => true);
             Assert.NotNull(t);
             Assert.Equal(2, _target.TasksGroups.Count);
-            Assert.Equal(1, _target.TasksGroups[0].Tasks.Count);
-            Assert.Equal(1, _target.TasksGroups[1].Tasks.Count);
+            Assert.Single(_target.TasksGroups[0].Tasks);
+            Assert.Single(_target.TasksGroups[1].Tasks);
         }
 
         [Fact]

@@ -25,7 +25,7 @@ namespace FlubuClore.Analyzer
         private static readonly LocalizableString WrongPropertyTypeTitle = "Wrong property type";
 
         private static readonly LocalizableString WrongPropertyTypeMessageFormat =
-            "Property type in combination with attribute '{0}' should be of type '{1}'.";
+            "Property type in combination with attribute '{0}' should be of type '{1}'";
 
         private static readonly LocalizableString WrongPropertyTypeDescription =
             "Wrong property type in combination with attribute.";
@@ -58,6 +58,8 @@ namespace FlubuClore.Analyzer
 
         public override void Initialize(AnalysisContext context)
         {
+            context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+            context.EnableConcurrentExecution();
             context.RegisterSymbolAction(AnalyzeSymbol, SymbolKind.Property);
         }
 

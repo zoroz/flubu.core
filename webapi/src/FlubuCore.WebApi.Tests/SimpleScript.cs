@@ -16,13 +16,13 @@ namespace FlubuCore.WebApi.Tests
         {
         }
 
-        protected override void ConfigureTargets(ITaskContext session)
+        protected override void ConfigureTargets(ITaskContext context)
         {
-            session.CreateTarget("SuccesfullTarget").Do(SuccesfullTarget, "f",
+            context.CreateTarget("SuccesfullTarget").Do(SuccesfullTarget, "f",
                 doOptions: x => x.ForMember(m => m.Param, "FileName"));
-            session.CreateTarget("FailedTarget").Do(FailedTarget);
+            context.CreateTarget("FailedTarget").Do(FailedTarget);
 
-            session.CreateTarget("FinallyTarget")
+            context.CreateTarget("FinallyTarget")
                 .Group(target =>
                     {
                         target.AddTask(x => x.DeleteDirectoryTask("fakeDir", false));
@@ -32,10 +32,10 @@ namespace FlubuCore.WebApi.Tests
                         File.Create("Finally.txt");
                     });
 
-            session.CreateTarget("RequiredTarget")
+            context.CreateTarget("RequiredTarget")
                 .Requires(() => RequiredParam);
 
-            session.CreateTarget("OnErrorTarget")
+            context.CreateTarget("OnErrorTarget")
                 .Group(target =>
                     {
                         target.Do(FailedTarget);
@@ -49,7 +49,7 @@ namespace FlubuCore.WebApi.Tests
                         File.Create("OnError.txt");
                     });
 
-            session.CreateTarget("WhenTarget")
+            context.CreateTarget("WhenTarget")
                 .Do(SuccesfullTarget, "file2.txt")
                 .Group(
                     target =>
@@ -63,9 +63,9 @@ namespace FlubuCore.WebApi.Tests
                     },
                     when: c => { return true; });
 
-            ITaskContext context = Substitute.For<ITaskContext>();
+            ITaskContext taskContext = Substitute.For<ITaskContext>();
             ITaskFluentInterface tf = Substitute.For<ITaskFluentInterface>();
-            context.Tasks().Returns(tf);
+            taskContext.Tasks().Returns(tf);
         }
 
         public void SuccesfullTarget(ITaskContext session, string fileName)

@@ -21,7 +21,7 @@ namespace FlubuCore.Analyzers.Tests
             var expected = new DiagnosticResult
             {
                 Id = "FlubuCore_TargetParameter_001",
-                Message = string.Format("First parameter in method '{0}' must be of type ITarget.", "SuccesfullTarget"),
+                Message = string.Format("First parameter in method '{0}' must be of type ITarget", "SuccesfullTarget"),
                 Severity = DiagnosticSeverity.Error,
                 Locations =
                     new[]
@@ -39,7 +39,7 @@ namespace FlubuCore.Analyzers.Tests
             var expected = new DiagnosticResult
             {
                 Id = "FlubuCore_TargetParameter_001",
-                Message = string.Format("First parameter in method '{0}' must be of type ITarget.", "SuccesfullTarget"),
+                Message = string.Format("First parameter in method '{0}' must be of type ITarget", "SuccesfullTarget"),
                 Severity = DiagnosticSeverity.Error,
                 Locations =
                     new[]
@@ -57,7 +57,7 @@ namespace FlubuCore.Analyzers.Tests
             var expected = new DiagnosticResult
             {
                 Id = "FlubuCore_TargetParameter_002",
-                Message = string.Format("Parameters count in attribute and  method '{0}' must be the same.", "SuccesfullTarget"),
+                Message = string.Format("Parameters count in attribute and method '{0}' must be the same", "SuccesfullTarget"),
                 Severity = DiagnosticSeverity.Error,
                 Locations =
                     new[]
@@ -75,7 +75,7 @@ namespace FlubuCore.Analyzers.Tests
             var expected = new DiagnosticResult
             {
                 Id = "FlubuCore_TargetParameter_002",
-                Message = string.Format("Parameters count in attribute and  method '{0}' must be the same.", "SuccesfullTarget"),
+                Message = string.Format("Parameters count in attribute and method '{0}' must be the same", "SuccesfullTarget"),
                 Severity = DiagnosticSeverity.Error,
                 Locations =
                     new[]
@@ -93,7 +93,7 @@ namespace FlubuCore.Analyzers.Tests
             var expected = new DiagnosticResult
             {
                 Id = "FlubuCore_TargetParameterAnalyzer",
-                Message = string.Format("Parameters count in attribute and  method '{0}' must be the same.", "SuccesfullTarget"),
+                Message = string.Format("Parameters count in attribute and method '{0}' must be the same", "SuccesfullTarget"),
                 Severity = DiagnosticSeverity.Error,
                 Locations =
                     new[]
@@ -111,7 +111,7 @@ namespace FlubuCore.Analyzers.Tests
             var expected = new DiagnosticResult
             {
                 Id = "FlubuCore_TargetParameter_003",
-                Message = string.Format("Parameter must be of same type as '{0}' method parameter '{1}'.", "SuccesfullTarget",  "path"),
+                Message = string.Format("Parameter must be of same type as '{0}' method parameter '{1}'", "SuccesfullTarget",  "path"),
                 Severity = DiagnosticSeverity.Error,
                 Locations =
                     new[]

@@ -35,7 +35,7 @@ namespace FlubuCore.BuildServers.Configurations
 
         protected internal List<string> TargetNames { get; set; } = new List<string>();
 
-        protected internal List<(string image, Dictionary<string, string>)> EnvironmentVariables { get; set; } = new List<(string image, Dictionary<string, string>)>();
+        protected internal List<(string image, Dictionary<string, string> variables)> EnvironmentVariables { get; set; } = new List<(string image, Dictionary<string, string> variables)>();
 
         protected internal List<string> PathsOnPush { get; set; } = new List<string>();
 
@@ -261,7 +261,7 @@ namespace FlubuCore.BuildServers.Configurations
                 var envImg = EnvironmentVariables.FirstOrDefault(x => x.image == img);
                 if (envImg != default)
                 {
-                    envImg.Item2[key] = value;
+                    envImg.variables[key] = value;
                 }
                 else
                 {

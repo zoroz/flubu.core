@@ -39,7 +39,8 @@ namespace FlubuCore.Infrastructure
             Name = name ?? throw new ArgumentNullException(nameof(name));
             BuildServer buildServer = new BuildServer();
             ColorfulConsole = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && buildServer.IsLocalBuild
-                ? (IColorfulConsole)new WindowsConsole() : new AnsiConsole();
+                ? (IColorfulConsole)new WindowsConsole()
+                : new AnsiConsole();
 
             _stopwatch.Start();
         }

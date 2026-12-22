@@ -50,7 +50,8 @@ namespace FlubuCore.Tasks.Linux
             DoLogInfo($"Connecting to {_userName}@{_host}");
             string password = _password.GetPassword();
 
-            using (ScpClient cl = new ScpClient(_host, _userName, password))
+            // DoubleQuote is what the obsolete constructor used: same remote path quoting as before.
+            using (ScpClient cl = new ScpClient(_host, _userName, password, RemotePathTransformation.DoubleQuote))
             {
                 cl.Connect();
                 foreach (SourceDestinationPair item in _items)

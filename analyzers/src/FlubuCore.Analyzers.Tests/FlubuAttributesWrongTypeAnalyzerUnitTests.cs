@@ -35,7 +35,7 @@ namespace FlubuCore.Analyzers.Tests
             return new DiagnosticResult
             {
                 Id = FlubuAttributesWrongTypeAnalyzer.DiagnosticId,
-                Message = $"Property type in combination with attribute '{attribute}' should be of type '{type}'.",
+                Message = $"Property type in combination with attribute '{attribute}' should be of type '{type}'",
                 Severity = DiagnosticSeverity.Error,
                 Locations = new[] { new DiagnosticResultLocation("Test0.cs", line, column) },
             };

@@ -243,7 +243,7 @@ namespace FlubuCore.Tasks.Versioning
         /// <param name="executable"></param>
         /// <returns></returns>
         [ArgKey("/exec")]
-        public GitVersionTask Executable(string executable)
+        public new GitVersionTask Executable(string executable)
         {
             WithArgumentsKeyFromAttribute(executable);
             return this;

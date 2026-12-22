@@ -21,16 +21,16 @@ namespace FlubuClore.Analyzer
         private static readonly LocalizableString UnsuportedPropertyTypeTitle = "Unsuported property type";
 
         private static readonly LocalizableString UnsuportedPropertyTypeMessageFormat =
-            "FromArg does not support type '{0}' on property.";
+            "FromArg does not support type '{0}' on property";
 
         private static readonly LocalizableString UnsuportedPropertyTypeDescription =
-            "FromArg does not support specificied type on property. ";
+            "FromArg does not support the specified type on the property.";
 
         private static readonly LocalizableString KeyShouldNotStartWithDashTitle =
             "Wrong key value";
 
         private static readonly LocalizableString KeyShouldNotStartWithDashMessageFormat =
-            "Key should not start with dash.";
+            "Key should not start with dash";
 
         private static readonly LocalizableString KeyShouldNotStartWithDashDescription =
             "Key should not start with dash.";
@@ -52,6 +52,8 @@ namespace FlubuClore.Analyzer
 
         public override void Initialize(AnalysisContext context)
         {
+            context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+            context.EnableConcurrentExecution();
             context.RegisterSymbolAction(AnalyzeSymbol, SymbolKind.Property);
         }
 

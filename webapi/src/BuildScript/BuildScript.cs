@@ -10,6 +10,7 @@ using FlubuCore.Context.FluentInterface.Interfaces;
 using FlubuCore.IO;
 using FlubuCore.Scripting;
 using FlubuCore.Scripting.Attributes;
+using FlubuCore.Tasks;
 using FlubuCore.Tasks.NetCore;
 
 /// <summary>
@@ -186,7 +187,7 @@ public class BuildScript : DefaultBuildScript
                 .AddFileToPackage(@"..\..\tools\packages\System.Reflection.TypeExtensions.dll", "lib")
                 .AddFileToPackage(@"..\..\tools\packages\System.Security.Cryptography.Algorithms.dll", "lib")
                 .AddFileToPackage(@"..\..\tools\packages\netstandard.dll", "lib")
-                .DisableLogging()
+                .WithLogLevel(LogLevel.Error)
                 .ZipPackage("FlubuCore.WebApi-Net11.0-LinuxMacInstaller", true))
             .AddTask(x => x.PackageTask(Output.CombineWith("WebApiPackages\\Net11.0\\Windows"))
                 .AddDirectoryToPackage(@"FlubuCore.WebApi\bin\Release\net11.0\publish", "FlubuCore.WebApi", true)
@@ -202,7 +203,7 @@ public class BuildScript : DefaultBuildScript
                 .AddFileToPackage(@"..\..\tools\packages\System.Reflection.TypeExtensions.dll", "lib")
                 .AddFileToPackage(@"..\..\tools\packages\System.Security.Cryptography.Algorithms.dll", "lib")
                 .AddFileToPackage(@"..\..\tools\packages\netstandard.dll", "lib")
-                .DisableLogging()
+                .WithLogLevel(LogLevel.Error)
                 .ZipPackage("FlubuCore.WebApi-Net11.0-WindowsInstaller", true));
     }
 }

@@ -15,7 +15,6 @@ namespace FlubuCore.Tasks.Packaging
         private string _zipFileName;
         private bool _addVersionAsPostFixToZipFileName;
         private int _versionFieldCount;
-        private string _zipPrefix;
         private bool _optimizeZip;
 
         private bool _logFiles = true;
@@ -44,7 +43,7 @@ namespace FlubuCore.Tasks.Packaging
             set { _description = value; }
         }
 
-        private bool ShouldPackageBeZipped => !string.IsNullOrEmpty(_zipFileName) || !string.IsNullOrEmpty(_zipPrefix);
+        private bool ShouldPackageBeZipped => !string.IsNullOrEmpty(_zipFileName);
 
         /// <summary>
         /// Add's specified directory to the package.
@@ -227,7 +226,6 @@ namespace FlubuCore.Tasks.Packaging
 
                 if (string.IsNullOrEmpty(zipFile))
                 {
-                    zipFile = _zipPrefix;
                     _addVersionAsPostFixToZipFileName = true;
                     _versionFieldCount = 3;
                 }

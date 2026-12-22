@@ -22,7 +22,7 @@ namespace FlubuCore.Analyzers.Tests
             var expected = new DiagnosticResult
             {
                 Id = "FlubuCore_FromArg_001",
-                Message = string.Format("FromArg does not support type '{0}' on property.",  "Object"),
+                Message = string.Format("FromArg does not support type '{0}' on property",  "Object"),
                 Severity = DiagnosticSeverity.Error,
                 Locations =
                     new[]
@@ -40,7 +40,7 @@ namespace FlubuCore.Analyzers.Tests
             var expected = new DiagnosticResult
             {
                 Id = "FlubuCore_FromArg_002",
-                Message = "Key should not start with dash.",
+                Message = "Key should not start with dash",
                 Severity = DiagnosticSeverity.Error,
                 Locations =
                     new[]

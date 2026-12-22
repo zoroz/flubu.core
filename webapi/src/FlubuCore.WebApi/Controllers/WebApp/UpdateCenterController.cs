@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
@@ -142,8 +141,15 @@ namespace FlubuCore.WebApi.Controllers.WebApp
 
             var filename = Path.Combine(rootDir, "Updates/FlubuCoreWebApi_LatestRelease.zip");
 
-            var wc = new WebClient();
-            await wc.DownloadFileTaskAsync(asset.BrowserDownloadUrl, filename);
+            using (var httpClient = new System.Net.Http.HttpClient())
+            using (var response = await httpClient.GetAsync(asset.BrowserDownloadUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead))
+            {
+                response.EnsureSuccessStatusCode();
+                using (var fileStream = System.IO.File.Create(filename))
+                {
+                    await response.Content.CopyToAsync(fileStream);
+                }
+            }
 
             var unzipTask = _taskFactory.Create<UnzipTask>(filename, Path.Combine(rootDir, "Updates/WebApi"));
             unzipTask.Execute(_flubuSession);

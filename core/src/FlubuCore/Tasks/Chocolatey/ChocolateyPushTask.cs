@@ -48,7 +48,7 @@ namespace FlubuCore.Tasks.Chocolatey
         /// <param name="timeout"></param>
         /// <returns></returns>
         [ArgKey("-t")]
-        public ChocolateyPushTask Timeout(int timeout)
+        public new ChocolateyPushTask Timeout(int timeout)
         {
             WithArgumentsKeyFromAttribute(timeout.ToString());
             return this;
