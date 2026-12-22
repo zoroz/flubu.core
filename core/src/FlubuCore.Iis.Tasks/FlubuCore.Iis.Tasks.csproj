@@ -35,4 +35,8 @@
   <ItemGroup>
     <ProjectReference Include="..\FlubuCore\FlubuCore.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="..\stylecop.json" Link="stylecop.json" />
+  </ItemGroup>
+
 </Project>

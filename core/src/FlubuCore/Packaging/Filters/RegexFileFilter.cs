@@ -15,9 +15,9 @@ namespace FlubuCore.Packaging
             _filterRegex = new Regex(filterRegexValue, RegexOptions.IgnoreCase);
         }
 
-        public bool IsPassedThrough(string fileName)
+        public bool IsPassedThrough(string path)
         {
-            return !_filterRegex.IsMatch(fileName);
+            return !_filterRegex.IsMatch(path);
         }
     }
 }

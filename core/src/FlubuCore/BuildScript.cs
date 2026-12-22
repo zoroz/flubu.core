@@ -18,10 +18,10 @@ namespace FlubuCore
             context.Properties.Set(BuildProps.SolutionFileName, "..\\Todo.sln");
         }
 
-        protected override void ConfigureTargets(ITaskContext session)
+        protected override void ConfigureTargets(ITaskContext context)
         {
             // Add custom targets to build and dependencies to default target if needed.
-            session.CreateTarget("rebuild")
+            context.CreateTarget("rebuild")
                 .SetDescription("Rebuilds the project.")
                 .SetAsDefault()
                 .DependsOn("compile");

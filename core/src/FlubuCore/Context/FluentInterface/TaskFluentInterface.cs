@@ -243,9 +243,9 @@ namespace FlubuCore.Context.FluentInterface
         }
 
         /// <inheritdoc />
-        public UnzipTask UnzipTask(string zip, string destination)
+        public UnzipTask UnzipTask(string zip, string destionation)
         {
-            return Context.CreateTask<UnzipTask>(zip, destination);
+            return Context.CreateTask<UnzipTask>(zip, destionation);
         }
 
         public IGitFluentInterface GitTasks()

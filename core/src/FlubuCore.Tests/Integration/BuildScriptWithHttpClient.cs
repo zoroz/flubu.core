@@ -10,9 +10,9 @@ namespace FlubuCore.Tests.Integration
         {
         }
 
-        protected override void ConfigureTargets(ITaskContext session)
+        protected override void ConfigureTargets(ITaskContext context)
         {
-            session.CreateTarget("HttpClient").Do(HttpClientTest);
+            context.CreateTarget("HttpClient").Do(HttpClientTest);
         }
 
         public void HttpClientTest(ITaskContext context)

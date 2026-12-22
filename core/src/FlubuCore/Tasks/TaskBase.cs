@@ -25,7 +25,7 @@ namespace FlubuCore.Tasks
     {
         private static object _logLockObj = new object();
 
-        private readonly List<(Expression<Func<TTask, object>> Member, string ArgKey, string consoleText, bool includeParameterlessMethodByDefault, bool interactive)> _forMembers = new List<(Expression<Func<TTask, object>> Member, string ArgKey, string consoleText, bool includeParameterlessMethodByDefault, bool interactive)>();
+        private readonly List<(Expression<Func<TTask, object>> member, string argKey, string consoleText, bool includeParameterlessMethodByDefault, bool interactive)> _forMembers = new List<(Expression<Func<TTask, object>> member, string argKey, string consoleText, bool includeParameterlessMethodByDefault, bool interactive)>();
 
         private int _retriedTimes;
 
@@ -689,7 +689,7 @@ namespace FlubuCore.Tasks
             return solution;
         }
 
-        private void InvokeForMembers(List<(Expression<Func<TTask, object>> Member, string ArgKey, string consoleText, bool includeParameterlessMethodByDefault, bool interactive)> members, bool disableInteractive)
+        private void InvokeForMembers(List<(Expression<Func<TTask, object>> member, string argKey, string consoleText, bool includeParameterlessMethodByDefault, bool interactive)> members, bool disableInteractive)
         {
             if (members.Count == 0)
             {
@@ -698,14 +698,14 @@ namespace FlubuCore.Tasks
 
             foreach (var member in members)
             {
-                var memberExpression = GetMemberExpression(member.Member);
+                var memberExpression = GetMemberExpression(member.member);
                 if (memberExpression != null)
                 {
                     PassArgumentValueToProperty(member, memberExpression, disableInteractive);
                     continue;
                 }
 
-                var methodCallExpression = member.Member.Body as MethodCallExpression;
+                var methodCallExpression = member.member.Body as MethodCallExpression;
                 if (methodCallExpression == null)
                 {
                     continue;
@@ -715,7 +715,7 @@ namespace FlubuCore.Tasks
             }
         }
 
-        private void PassArgumentValueToMethodParameter((Expression<Func<TTask, object>> Member, string ArgKey, string consoleText, bool includeParameterlessMethodByDefault, bool interactive) forMember, MethodCallExpression methodCallExpression, bool disableInteractive)
+        private void PassArgumentValueToMethodParameter((Expression<Func<TTask, object>> member, string argKey, string consoleText, bool includeParameterlessMethodByDefault, bool interactive) forMember, MethodCallExpression methodCallExpression, bool disableInteractive)
         {
             var attribute = methodCallExpression.Method.GetCustomAttribute<DisableForMemberAttribute>();
 
@@ -724,18 +724,18 @@ namespace FlubuCore.Tasks
                 throw new TaskExecutionException($"ForMember is not allowed on method '{methodCallExpression.Method.Name}'.", 20);
             }
 
-            if (!Context.ScriptArgs.ContainsKey(forMember.ArgKey) && (!forMember.interactive || disableInteractive))
+            if (!Context.ScriptArgs.ContainsKey(forMember.argKey) && (!forMember.interactive || disableInteractive))
             {
                 if (methodCallExpression.Arguments.Count == 0 && !forMember.includeParameterlessMethodByDefault)
                 {
                     return;
                 }
 
-                forMember.Member.Compile().Invoke(this as TTask);
+                forMember.member.Compile().Invoke(this as TTask);
                 return;
             }
 
-            string argumentValue = Context.ScriptArgs[forMember.ArgKey];
+            string argumentValue = Context.ScriptArgs[forMember.argKey];
             if (string.IsNullOrEmpty(argumentValue) && forMember.interactive)
             {
                 if (!disableInteractive)
@@ -751,7 +751,7 @@ namespace FlubuCore.Tasks
                 {
                     if (string.IsNullOrEmpty(argumentValue))
                     {
-                        forMember.Member.Compile().Invoke(this as TTask);
+                        forMember.member.Compile().Invoke(this as TTask);
                         return;
                     }
 
@@ -761,14 +761,14 @@ namespace FlubuCore.Tasks
                     {
                         if (boolValue)
                         {
-                            forMember.Member.Compile().Invoke(this as TTask);
+                            forMember.member.Compile().Invoke(this as TTask);
                         }
                     }
                     else
                     {
                         if (forMember.includeParameterlessMethodByDefault)
                         {
-                            forMember.Member.Compile().Invoke(this as TTask);
+                            forMember.member.Compile().Invoke(this as TTask);
                         }
                     }
 
@@ -776,18 +776,18 @@ namespace FlubuCore.Tasks
                 }
 
                 MethodParameterModifier parameterModifier = new MethodParameterModifier();
-                var newExpression = (Expression<Func<TTask, object>>)parameterModifier.Modify(forMember.Member, new List<string> { argumentValue });
+                var newExpression = (Expression<Func<TTask, object>>)parameterModifier.Modify(forMember.member, new List<string> { argumentValue });
                 newExpression.Compile().Invoke(this as TTask);
             }
             catch (FormatException e)
             {
-                var methodInfo = ((MethodCallExpression)forMember.Member.Body).Method;
+                var methodInfo = ((MethodCallExpression)forMember.member.Body).Method;
                 var parameters = methodInfo.GetParameters().ToList();
 
                 if (parameters.Count == 1)
                 {
                     throw new TaskExecutionException(
-                        $"Parameter '{parameters[0].ParameterType.Name} {parameters[0].Name}' in method '{methodInfo.Name}' can not be modified with value '{argumentValue}' from argument '-{forMember.ArgKey}'.",
+                        $"Parameter '{parameters[0].ParameterType.Name} {parameters[0].Name}' in method '{methodInfo.Name}' can not be modified with value '{argumentValue}' from argument '-{forMember.argKey}'.",
                         21,
                         e);
                 }
@@ -795,8 +795,8 @@ namespace FlubuCore.Tasks
         }
 
         private void PassArgumentValueToProperty(
-            (Expression<Func<TTask, object>> Member, string ArgKey, string consoleText, bool
-                includeParameterlessMethodByDefault, bool Interactive) forMember, MemberExpression memberExpression,
+            (Expression<Func<TTask, object>> member, string argKey, string consoleText, bool
+                includeParameterlessMethodByDefault, bool interactive) forMember, MemberExpression memberExpression,
             bool disableInteractive)
         {
             var attribute = memberExpression.Member.GetCustomAttribute<DisableForMemberAttribute>();
@@ -807,14 +807,14 @@ namespace FlubuCore.Tasks
                     $"ForMember is not allowed on property '{memberExpression.Member.Name}'.", 20);
             }
 
-            if (!Context.ScriptArgs.ContainsKey(forMember.ArgKey) && (!forMember.Interactive || disableInteractive))
+            if (!Context.ScriptArgs.ContainsKey(forMember.argKey) && (!forMember.interactive || disableInteractive))
             {
                 return;
             }
 
-            string value = Context.ScriptArgs[forMember.ArgKey];
+            string value = Context.ScriptArgs[forMember.argKey];
 
-            if (string.IsNullOrEmpty(value) && forMember.Interactive)
+            if (string.IsNullOrEmpty(value) && forMember.interactive)
             {
                 if (!disableInteractive)
                 {
@@ -833,13 +833,13 @@ namespace FlubuCore.Tasks
             catch (FormatException e)
             {
                 throw new ScriptException(
-                    $"Property '{propertyInfo.Name}' can not be modified with value '{value}' from argument '-{forMember.ArgKey}'.",
+                    $"Property '{propertyInfo.Name}' can not be modified with value '{value}' from argument '-{forMember.argKey}'.",
                     e);
             }
             catch (ArgumentException e)
             {
                 throw new ScriptException(
-                    $"Property '{propertyInfo.Name}' can not be modified with value '{value}' from argument '-{forMember.ArgKey}'.",
+                    $"Property '{propertyInfo.Name}' can not be modified with value '{value}' from argument '-{forMember.argKey}'.",
                     e);
             }
         }

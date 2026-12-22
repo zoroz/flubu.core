@@ -11,37 +11,37 @@ namespace FlubuCore.Tests.Integration
         {
         }
 
-        protected override void ConfigureTargets(ITaskContext session)
+        protected override void ConfigureTargets(ITaskContext context)
         {
-            var test = session.CreateTarget("test")
+            var test = context.CreateTarget("test")
                 .AddTask(s => s.CopyFileTask("t1", "t2", false));
 
-            var test1 = session.CreateTarget("test1")
+            var test1 = context.CreateTarget("test1")
                 .DependsOn(test);
 
-            var restore = session
+            var restore = context
                 .CreateTarget("restore")
                 .AddCoreTask(s => s.Restore());
 
-            var init = session
+            var init = context
                 .CreateTarget("init")
                 .AddTask(s => s.FetchBuildVersionFromFileTask())
                 .AddTask(s => s.FetchVersionFromExternalSourceTask())
                 .AddCoreTask(s => s.UpdateNetCoreVersionTask("a"));
 
-            var package = session
+            var package = context
                 .CreateTarget("package")
                 .DependsOn(init, restore);
 
-            session.CreateTarget("Linux")
+            context.CreateTarget("Linux")
                 .AddCoreTask(x => x.LinuxTasks().SystemCtlTask("a", "b"))
                 .AddCoreTask(x => x.LinuxTasks().SystemCtlTask("a", "b"));
 
-            session.CreateTarget("IIS")
+            context.CreateTarget("IIS")
                 .AddTask(x => x.IisTasks().CreateWebsiteTask())
                 .AddTask(x => x.IisTasks().DeleteAppPoolTask("test"));
 
-            session.CreateTarget("Do").Do(DoExample, "test");
+            context.CreateTarget("Do").Do(DoExample, "test");
         }
 
         private void DoExample(ITaskContext context, string parameter)

@@ -9,9 +9,9 @@ namespace FlubuCore.Tests.TestData.BuildScripts.ForCreateTargetWithAttributes
         {
         }
 
-        protected override void ConfigureTargets(ITaskContext session)
+        protected override void ConfigureTargets(ITaskContext context)
         {
-            session.CreateTarget("Test").AddTask(x => x.CompileSolutionTask());
+            context.CreateTarget("Test").AddTask(x => x.CompileSolutionTask());
         }
     }
 }

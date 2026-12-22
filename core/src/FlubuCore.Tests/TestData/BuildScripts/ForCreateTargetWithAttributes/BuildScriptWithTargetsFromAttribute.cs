@@ -11,7 +11,7 @@ namespace FlubuCore.Tests.TestData.BuildScripts.ForCreateTargetWithAttributes
         {
         }
 
-        protected override void ConfigureTargets(ITaskContext session)
+        protected override void ConfigureTargets(ITaskContext context)
         {
         }
 

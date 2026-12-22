@@ -31,7 +31,7 @@ namespace FlubuCore.Tests.TestData.BuildScripts
         {
         }
 
-        protected override void ConfigureTargets(ITaskContext session)
+        protected override void ConfigureTargets(ITaskContext context)
         {
         }
     }

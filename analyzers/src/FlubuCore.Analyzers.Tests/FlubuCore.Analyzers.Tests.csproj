@@ -20,4 +20,8 @@
     <ProjectReference Include="..\FlubuCore.Analyzers\FlubuCore.Analyzers.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <AdditionalFiles Include="..\stylecop.json" Link="stylecop.json" />
+  </ItemGroup>
+
 </Project>

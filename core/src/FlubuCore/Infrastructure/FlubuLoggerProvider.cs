@@ -8,9 +8,9 @@ namespace FlubuCore.Infrastructure
         private readonly ConcurrentDictionary<string, FlubuConsoleLogger> _loggers =
             new ConcurrentDictionary<string, FlubuConsoleLogger>();
 
-        public ILogger CreateLogger(string name)
+        public ILogger CreateLogger(string categoryName)
         {
-            return _loggers.GetOrAdd(name, CreateLoggerImplementation);
+            return _loggers.GetOrAdd(categoryName, CreateLoggerImplementation);
         }
 
         public void Dispose()

@@ -49,7 +49,7 @@ Test projects (xUnit v3 on Microsoft.Testing.Platform, NSubstitute with NSubstit
 
 `FlubuCore`, `FlubuCore.WebApi.Client` and `FlubuCore.WebApi.Tasks` target `netstandard2.0;net462`; `dotnet-flubu` is `net462`; `FlubuCore.Tool` is `net10.0;net11.0`; `FlubuCore.WebApi.Updater` is `net462;net10.0;net11.0`; the WebApi server, `FlubuCore.ConsoleTestApp` and the test projects are `net11.0` (needs the .NET 11 SDK), and the WebApi deployment zips are built for `net11.0`. `Build.csproj` files and `Deploy` are still `netcoreapp3.1`.
 
-StyleCop.Analyzers is enabled in `FlubuCore` and `FlubuCore.Tests` (each part has its own copy of `stylecop.ruleset` / `stylecop.json` in its `src/`): follow the existing style (`_camelCase` private fields, no `this.` prefix).
+StyleCop.Analyzers is enabled in `FlubuCore` and `FlubuCore.Tests` (each part has its own copy of `stylecop.ruleset` / `stylecop.json` in its `src/`): follow the existing style (`_camelCase` private fields, no `this.` prefix, camelCase tuple element names). Each part's `stylecop.json` (linked into every StyleCop project as `AdditionalFiles`) sets `tupleElementNameCasing` to camelCase; tuple elements on public API are read by name in build scripts, so don't rename them.
 
 ## Versioning and release
 

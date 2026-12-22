@@ -43,6 +43,6 @@ namespace FlubuCore.Infrastructure
             return typeMatches && valueMatches;
         }
 
-        public int CompareTo(object other) => Id.CompareTo(((Enumeration)other).Id);
+        public int CompareTo(object obj) => Id.CompareTo(((Enumeration)obj).Id);
     }
 }

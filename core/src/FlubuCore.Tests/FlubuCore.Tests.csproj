@@ -109,4 +109,8 @@
     <EmbeddedResource Remove="TestData\ClassLibNetStandard\**" />
     <EmbeddedResource Remove="TestData\ConsoleCoreProject\**" />
   </ItemGroup>
+  <ItemGroup>
+    <AdditionalFiles Include="..\stylecop.json" Link="stylecop.json" />
+  </ItemGroup>
+
 </Project>
