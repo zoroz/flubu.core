@@ -5,6 +5,7 @@ using System.Text;
 using LiteDB;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Hosting;
 
 namespace FlubuCore.WebApi.Tests.ClientTests
 {
@@ -17,6 +18,8 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         private IUserRepository _repository;
 
         private IHashService _hashService;
+
+        private IHost _host;
 
         public ClientFixture()
         {
@@ -31,7 +34,14 @@ namespace FlubuCore.WebApi.Tests.ClientTests
                 Password = hashedPassword
             });
 
-            Server = new TestServer(new WebHostBuilder().UseStartup<Startup>());
+            _host = new HostBuilder()
+                .UseContentRoot(Directory.GetCurrentDirectory())
+                .ConfigureWebHost(webBuilder => webBuilder
+                    .UseTestServer()
+                    .UseStartup<Startup>())
+                .Start();
+
+            Server = _host.GetTestServer();
         }
 
         public TestServer Server { get; }
@@ -40,7 +50,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
 
         public void Dispose()
         {
-            Server?.Dispose();
+            _host?.Dispose();
             LiteRepository?.Dispose();
         }
     }
