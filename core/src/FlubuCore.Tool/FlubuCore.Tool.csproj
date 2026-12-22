@@ -27,6 +27,12 @@
     <CodeAnalysisRuleSet>..\stylecop.ruleset</CodeAnalysisRuleSet>
     <NoWarn>1701;1702;1705;1591;1573;1572;1574</NoWarn>
     <PreserveCompilationContext>true</PreserveCompilationContext>
+    <!--
+      A flubu run is short: tiered PGO's instrumentation costs more than its later optimizations gain, mostly while
+      Roslyn compiles a build script (about 10% of a compile with the plain-IL "any" package; no measurable effect with
+      ReadyToRun).
+    -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
   <!--
