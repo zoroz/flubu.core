@@ -30,8 +30,6 @@ namespace FlubuCore.Context.FluentInterface
             var t = _sp.GetRequiredService<ITaskFluentInterface>();
             TaskFluentInterface taskFluent = (TaskFluentInterface)t;
             taskFluent.Context = (TaskContext)taskContext;
-            IisTaskFluentInterface iisTaskFluent = (IisTaskFluentInterface)taskFluent.IisTasks();
-            iisTaskFluent.Context = (TaskContext)taskContext;
             return taskFluent;
         }
 

@@ -78,6 +78,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FlubuCore\FlubuCore.csproj" />
+    <ProjectReference Include="..\FlubuCore.Iis.Tasks\FlubuCore.Iis.Tasks.csproj" />
+    <ProjectReference Include="..\FlubuCore.Ssh.Tasks\FlubuCore.Ssh.Tasks.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">

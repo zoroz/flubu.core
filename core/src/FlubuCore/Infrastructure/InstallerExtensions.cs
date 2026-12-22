@@ -14,7 +14,6 @@ using FlubuCore.Tasks;
 using FlubuCore.Tasks.Docker;
 using FlubuCore.Tasks.FileSystem;
 using FlubuCore.Tasks.Git;
-using FlubuCore.Tasks.Iis;
 using FlubuCore.Tasks.NetCore;
 using FlubuCore.Tasks.Solution;
 using FlubuCore.Tasks.Testing;
@@ -62,7 +61,6 @@ namespace FlubuCore.Infrastructure
         {
             return services
                 .AddTransient<ITaskFluentInterface, TaskFluentInterface>()
-                .AddTransient<IIisTaskFluentInterface, IisTaskFluentInterface>()
                 .AddTransient<ICoreTaskFluentInterface, CoreTaskFluentInterface>()
                 .AddTransient<ILinuxTaskFluentInterface, LinuxTaskFluentInterface>()
                 .AddTransient<IToolsFluentInterface, ToolsFluentInterface>()
@@ -72,8 +70,6 @@ namespace FlubuCore.Infrastructure
                 .AddTransient<GenerateCommonAssemblyInfoTask>()
                 .AddTransient<FetchBuildVersionFromFileTask>()
                 .AddTransient<FetchVersionFromExternalSourceTask>()
-                .AddTransient<CreateWebsiteTask>()
-                .AddTransient<AddWebsiteBindingTask>()
                 .AddTransient<OpenCoverTask>()
                 .AddTask<LoadSolutionTask>()
                 .AddTask<CompileSolutionTask>()

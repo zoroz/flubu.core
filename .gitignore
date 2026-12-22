@@ -166,3 +166,7 @@ webapi/src/FlubuCore.LiteDb/bin/
 local-feed/
 webapi/src/FlubuCore.WebApi.Tasks/bin/
 webapi/src/FlubuCore.WebApi.Tasks/obj/
+core/src/FlubuCore.Iis.Tasks/bin/
+core/src/FlubuCore.Iis.Tasks/obj/
+core/src/FlubuCore.Ssh.Tasks/bin/
+core/src/FlubuCore.Ssh.Tasks/obj/

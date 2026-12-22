@@ -23,7 +23,7 @@ Here you can find list of FlubuCore built in tasks with short description. Each 
 |CreateWindowsServiceTask|Creates windows service with sc.exe command.|
 |ExecutePowerShellScriptTask|Executes specified power shell script.|
 |SqlCmdTask| Execute SQL script files with sqlcmd.exe |
-|CreateAppPoolTask|Task creates new application pool in iis.|
+|CreateAppPoolTask|Task creates new application pool in iis. IIS tasks (`x.IisTasks()`) are in the `FlubuCore.Iis.Tasks` plugin package since FlubuCore 11: reference it from the script, e.g. `[NugetPackage("FlubuCore.Iis.Tasks", "11.0.0")]`.|
 |ControlAppPoolTask|Task can start/stop application pool.|
 |DeleteAppPoolTask|Task deletes specified application pool.|
 |CreateWebApplicationTask|Task creates new web application for specified web site in iis.|
@@ -64,7 +64,7 @@ Here you can find list of FlubuCore built in tasks with short description. Each 
 |DotnetEfTasks| Various entity framework tasks.
 |UpdateNetCoreVersionTask| Updates the version in csproj / project.json file
 |CoverletTask| Coverlet is a cross platform code coverage library for .NET Core, with support for line, branch and method coverage [[ Documentation |https://github.com/tonerdo/coverlet]].
-|SshComandLinuxTask| Runs specified command on the remote host.
+|SshComandLinuxTask| Runs specified command on the remote host. SSH tasks (`LinuxTasks().SshCommand` / `SshCopy`) are in the `FlubuCore.Ssh.Tasks` plugin package since FlubuCore 11: reference it from the script, e.g. `[NugetPackage("FlubuCore.Ssh.Tasks", "11.0.0")]`.
 |SshCopyLinuxTask|Copy projects/files to the remote host.
 |SystemCtlLinuxTask|Runs system ctl.
 

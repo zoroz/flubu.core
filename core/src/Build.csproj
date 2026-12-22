@@ -28,6 +28,8 @@
     <Compile Remove="FlubuCore.Analyzer\**" />
     <Compile Remove="FlubuCore.ConsoleTestApp\**" />
     <Compile Remove="FlubuCore.GlobalTool\**" />
+    <Compile Remove="FlubuCore.Iis.Tasks\**" />
+    <Compile Remove="FlubuCore.Ssh.Tasks\**" />
     <Compile Remove="FlubuCore.LiteDb\**" />
     <Compile Remove="FlubuCore.Runner\**" />
     <Compile Remove="FlubuCore.TaskGenerator.Tests\**" />
@@ -69,6 +71,8 @@
     <EmbeddedResource Remove="FlubuCore.Analyzer\**" />
     <EmbeddedResource Remove="FlubuCore.ConsoleTestApp\**" />
     <EmbeddedResource Remove="FlubuCore.GlobalTool\**" />
+    <EmbeddedResource Remove="FlubuCore.Iis.Tasks\**" />
+    <EmbeddedResource Remove="FlubuCore.Ssh.Tasks\**" />
     <EmbeddedResource Remove="FlubuCore.LiteDb\**" />
     <EmbeddedResource Remove="FlubuCore.Runner\**" />
     <EmbeddedResource Remove="FlubuCore.TaskGenerator.Tests\**" />
@@ -110,6 +114,8 @@
     <None Remove="FlubuCore.Analyzer\**" />
     <None Remove="FlubuCore.ConsoleTestApp\**" />
     <None Remove="FlubuCore.GlobalTool\**" />
+    <None Remove="FlubuCore.Iis.Tasks\**" />
+    <None Remove="FlubuCore.Ssh.Tasks\**" />
     <None Remove="FlubuCore.LiteDb\**" />
     <None Remove="FlubuCore.Runner\**" />
     <None Remove="FlubuCore.TaskGenerator.Tests\**" />

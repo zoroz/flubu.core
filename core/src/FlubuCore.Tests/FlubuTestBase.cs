@@ -3,8 +3,10 @@ using System.IO;
 using System.Runtime.InteropServices;
 using FlubuCore.Context;
 using FlubuCore.Context.FluentInterface;
+using FlubuCore.Iis.Tasks;
 using FlubuCore.Infrastructure;
 using FlubuCore.Scripting;
+using FlubuCore.Ssh.Tasks;
 using FlubuCore.Targeting;
 using FlubuCore.Tasks;
 using FlubuCore.Tasks.NetCore;
@@ -19,11 +21,14 @@ namespace FlubuCore.Tests
         {
             LoggerFactory = loggerFactory;
 
-            ServiceProvider = new ServiceCollection()
+            var services = new ServiceCollection()
                 .AddCoreComponents()
                 .AddCommandComponents()
-                .AddTasks()
-                .BuildServiceProvider();
+                .AddTasks();
+
+            // Task plugins built in this solution, so their tasks resolve like the built-in ones.
+            services.AddFlubuPlugins(new[] { typeof(IisTasksPlugin).Assembly, typeof(SshTasksPlugin).Assembly });
+            ServiceProvider = services.BuildServiceProvider();
 
             Factory = new DotnetTaskFactory(ServiceProvider);
             var session = new BuildPropertiesSession(new TargetTree(ServiceProvider, new CommandArguments()));

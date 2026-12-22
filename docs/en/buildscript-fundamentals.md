@@ -238,6 +238,7 @@ protected override void ConfigureTargets(ITaskContext session)
     session.CreateTarget("deploy.prod").AddTasks(Deploy, "e:\\ExamplaApp");
 }
 
+// IIS tasks need the FlubuCore.Iis.Tasks plugin package (since FlubuCore 11), e.g. [NugetPackage("FlubuCore.Iis.Tasks", "11.0.0")] on the script class.
 private void Deploy(ITarget target, string deployPath)
 {
     target

@@ -5,6 +5,11 @@ namespace FlubuCore.Context.FluentInterface.Interfaces
     public interface ILinuxTaskFluentInterface
     {
         /// <summary>
+        /// The task context tasks are created for. Plugins (e.g. FlubuCore.Ssh.Tasks) use <see cref="ITaskContext.CreateTask{T}"/> on it.
+        /// </summary>
+        ITaskContext Context { get; }
+
+        /// <summary>
         /// Run's system ctl.
         /// </summary>
         /// <param name="command"></param>
@@ -20,39 +25,5 @@ namespace FlubuCore.Context.FluentInterface.Interfaces
         /// <param name="host"></param>
         /// <returns></returns>
         SystemCtlTask SystemCtlTask(string command, string service, string host);
-
-        /// <summary>
-        /// Run specified command on the remote host.
-        /// </summary>
-        /// <param name="host"></param>
-        /// <param name="username"></param>
-        /// <param name="password"></param>
-        /// <returns></returns>
-        SshCommandTask SshCommand(string host, string username, string password);
-
-        /// <summary>
-        /// Run specified command on the remote host.
-        /// </summary>
-        /// <param name="host"></param>
-        /// <param name="username"></param>
-        /// <returns></returns>
-        SshCommandTask SshCommand(string host, string username);
-
-        /// <summary>
-        /// Copy projects/files to the remote host.
-        /// </summary>
-        /// <param name="host"></param>
-        /// <param name="username"></param>
-        /// <param name="password"></param>
-        /// <returns></returns>
-        SshCopyTask SshCopy(string host, string username, string password);
-
-        /// <summary>
-        /// Copy projects/files to the remote host.
-        /// </summary>
-        /// <param name="host"></param>
-        /// <param name="username"></param>
-        /// <returns></returns>
-        SshCopyTask SshCopy(string host, string username);
     }
 }

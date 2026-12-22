@@ -1,5 +1,7 @@
 ## FlubuCore 11.0.0.0
 - Breaking: web api tasks (`context.Tasks().FlubuWebApiTasks()`) moved out of FlubuCore into the `FlubuCore.WebApi.Tasks` plugin package. Reference it from the build script (`[NugetPackage("FlubuCore.WebApi.Tasks", "11.0.0")]` or a csproj PackageReference); namespaces are unchanged. FlubuCore no longer depends on FlubuCore.WebApi.Client and FlubuCore.WebApi.Model.
+- Breaking: IIS tasks (`context.Tasks().IisTasks()`) moved to the `FlubuCore.Iis.Tasks` plugin package and SSH tasks (`LinuxTasks().SshCommand` / `SshCopy`) to the `FlubuCore.Ssh.Tasks` plugin package; FlubuCore no longer depends on Microsoft.Web.Administration and SSH.NET. Reference the package from the build script; namespaces are unchanged (the extension methods are in `FlubuCore.Context`).
+- Removed unused and redundant NuGet references (e.g. Microsoft.Extensions.Configuration.CommandLine, System.ServiceProcess.ServiceController are no longer FlubuCore dependencies).
 - Plugins can use FlubuCore's dependency injection: implement `IFlubuPlugin`, register it with `[assembly: FlubuPlugin(typeof(...))]`, and create tasks with `context.CreateTask<T>(args)` (also available as `Context` on the task fluent interfaces).
 
 ## FlubuCore 10.0.1.0

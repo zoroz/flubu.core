@@ -241,12 +241,6 @@ namespace FlubuCore.Context.FluentInterface.Interfaces
         DockerFluentInterface DockerTasks();
 
         /// <summary>
-        /// Internet information service specific tasks.
-        /// </summary>
-        /// <returns></returns>
-        IIisTaskFluentInterface IisTasks();
-
-        /// <summary>
         /// Task copies file to specified location.
         /// </summary>
         /// <param name="sourceFileName">File to be copied.</param>

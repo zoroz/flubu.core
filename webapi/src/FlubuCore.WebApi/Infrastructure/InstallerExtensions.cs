@@ -17,7 +17,6 @@ using FlubuCore.Targeting;
 using FlubuCore.Tasks;
 using FlubuCore.Tasks.FlubuWebApi;
 using FlubuCore.Tasks.Git;
-using FlubuCore.Tasks.Iis;
 using FlubuCore.Tasks.NetCore;
 using FlubuCore.Tasks.Solution;
 using FlubuCore.Tasks.Testing;
@@ -123,7 +122,6 @@ namespace FlubuCore.WebApi.Infrastructure
         {
             return services
                 .AddTransient<ITaskFluentInterface, TaskFluentInterface>()
-                .AddTransient<IIisTaskFluentInterface, IisTaskFluentInterface>()
                 .AddTransient<IWebApiFluentInterface, WebApiFluentInterface>()
                 .AddTransient<ICoreTaskFluentInterface, CoreTaskFluentInterface>()
                 .AddTransient<ILinuxTaskFluentInterface, LinuxTaskFluentInterface>()

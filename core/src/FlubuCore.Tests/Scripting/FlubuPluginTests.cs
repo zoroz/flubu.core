@@ -6,8 +6,10 @@ using System.Reflection.Emit;
 using FlubuCore.Context;
 using FlubuCore.Context.FluentInterface;
 using FlubuCore.Context.FluentInterface.Interfaces;
+using FlubuCore.Iis.Tasks;
 using FlubuCore.Infrastructure;
 using FlubuCore.Scripting;
+using FlubuCore.Ssh.Tasks;
 using FlubuCore.Targeting;
 using FlubuCore.Tasks;
 using FlubuCore.Tests.Scripting;
@@ -88,6 +90,18 @@ namespace FlubuCore.Tests.Scripting
 
             Assert.IsType<TestFlubuPlugin>(Assert.Single(plugins));
             Assert.IsType<PluginGreeter>(services.BuildServiceProvider().GetRequiredService<IGreeter>());
+        }
+
+        [Fact]
+        public void TaskPlugins_AreFoundThroughAssemblyAttribute()
+        {
+            var services = new ServiceCollection();
+
+            var plugins = services.AddFlubuPlugins(new[] { typeof(IisTasksPlugin).Assembly, typeof(SshTasksPlugin).Assembly });
+
+            Assert.Contains(plugins, p => p is IisTasksPlugin);
+            Assert.Contains(plugins, p => p is SshTasksPlugin);
+            Assert.Contains(services, s => s.ServiceType == typeof(IIisTaskFluentInterface));
         }
 
         [Fact]

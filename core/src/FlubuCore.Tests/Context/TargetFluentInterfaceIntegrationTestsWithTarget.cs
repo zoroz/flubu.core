@@ -36,7 +36,7 @@ namespace FlubuCore.Tests.Context
                 new CoreTaskFluentInterface(new LinuxTaskFluentInterface(), new ToolsFluentInterface());
             coreTaskFluentInterface.Context = _context;
             _fluent.CoreTaskFluent = coreTaskFluentInterface;
-            var taskFluentInterface = new TaskFluentInterface(new IisTaskFluentInterface(),
+            var taskFluentInterface = new TaskFluentInterface(
                 new GitFluentInterface(), new DockerFluentInterface(), new HttpClientFactory());
             taskFluentInterface.Context = _context;
             _fluent.TaskFluent = taskFluentInterface;

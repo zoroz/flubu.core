@@ -24,7 +24,7 @@ namespace FlubuCore.Tests.Context
             _fluent.Target = _target.Object;
             _fluent.Context = _context.Object;
             _fluent.CoreTaskFluent = new CoreTaskFluentInterface(new LinuxTaskFluentInterface(), new ToolsFluentInterface());
-            _fluent.TaskFluent = new TaskFluentInterface(new IisTaskFluentInterface(), new GitFluentInterface(), new DockerFluentInterface(), new HttpClientFactory());
+            _fluent.TaskFluent = new TaskFluentInterface(new GitFluentInterface(), new DockerFluentInterface(), new HttpClientFactory());
         }
 
         [Fact]

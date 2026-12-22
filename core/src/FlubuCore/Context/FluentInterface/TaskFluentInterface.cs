@@ -22,8 +22,6 @@ namespace FlubuCore.Context.FluentInterface
     /// <inheritdoc />
     public class TaskFluentInterface : ITaskFluentInterface
     {
-        private readonly IisTaskFluentInterface _iisTasksFluentInterface;
-
         private readonly GitFluentInterface _gitFluentInterface;
 
         private readonly IHttpClientFactory _httpClientFactory;
@@ -31,9 +29,8 @@ namespace FlubuCore.Context.FluentInterface
         private readonly DockerFluentInterface _dockerFluentInterface;
 
         /// <inheritdoc />
-        public TaskFluentInterface(IIisTaskFluentInterface iisTasksFluentInterface, IGitFluentInterface gitFluentInterface, DockerFluentInterface dockerFluentInterface, IHttpClientFactory httpClientFactory)
+        public TaskFluentInterface(IGitFluentInterface gitFluentInterface, DockerFluentInterface dockerFluentInterface, IHttpClientFactory httpClientFactory)
         {
-            _iisTasksFluentInterface = (IisTaskFluentInterface)iisTasksFluentInterface;
             _gitFluentInterface = (GitFluentInterface)gitFluentInterface;
             _dockerFluentInterface = (DockerFluentInterface)dockerFluentInterface;
             _httpClientFactory = httpClientFactory;
@@ -265,13 +262,6 @@ namespace FlubuCore.Context.FluentInterface
         public DockerFluentInterface DockerTasks()
         {
             return _dockerFluentInterface;
-        }
-
-        /// <inheritdoc />
-        public IIisTaskFluentInterface IisTasks()
-        {
-            _iisTasksFluentInterface.Context = Context;
-            return _iisTasksFluentInterface;
         }
 
         public Chocolatey Chocolatey()

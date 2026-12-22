@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net462</TargetFrameworks>
+    <AssemblyName>FlubuCore.Ssh.Tasks</AssemblyName>
+    <RootNamespace>FlubuCore</RootNamespace>
+    <WarningsAsErrors>true</WarningsAsErrors>
+    <PackageId>FlubuCore.Ssh.Tasks</PackageId>
+    <Authors>Marko Zorec;Zoro Zorec;</Authors>
+    <PackageTags>dotnet;flubu;flubucore;build;builder;script;buildscript;automation;deployment</PackageTags>
+    <PackageLicenseUrl>https://opensource.org/licenses/MIT</PackageLicenseUrl>
+    <PackageProjectUrl>https://github.com/dotnetcore/FlubuCore</PackageProjectUrl>
+    <PackageReleaseNotes>https://github.com/dotnetcore/FlubuCore/blob/master/CHANGELOG.md</PackageReleaseNotes>
+    <CodeAnalysisRuleSet>..\stylecop.ruleset</CodeAnalysisRuleSet>
+    <NoWarn>1701;1702;1705;1591;1573;1572;1574</NoWarn>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>
+     FlubuCore plugin with SSH tasks: run commands on and copy files to a remote host. Reference it from a build script (e.g. [NugetPackage("FlubuCore.Ssh.Tasks", "x.y.z")]) and use context.CoreTasks().LinuxTasks().SshCommand(...) / SshCopy(...).
+
+     Documentation can be found at: https://github.com/dotnetcore/FlubuCore
+    </Description>
+    <Version>11.0.0</Version>
+    <AssemblyVersion>11.0.0.0</AssemblyVersion>
+    <FileVersion>11.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SSH.NET" Version="2025.1.0" />
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FlubuCore\FlubuCore.csproj" />
+  </ItemGroup>
+</Project>

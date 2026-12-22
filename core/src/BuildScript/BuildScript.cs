@@ -31,6 +31,8 @@ public class  BuildScript : DefaultBuildScript
     {
         "FlubuCore",
         "FlubuCore.Tool",
+        "FlubuCore.Iis.Tasks",
+        "FlubuCore.Ssh.Tasks",
     };
 
     protected override void ConfigureBuildProperties(IBuildPropertiesContext context)
@@ -51,7 +53,7 @@ public class  BuildScript : DefaultBuildScript
         var compile = context
             .CreateTarget("compile")
             .SetDescription("Compiles the VS solution")
-            .AddCoreTask(x => x.UpdateNetCoreVersionTask("FlubuCore/FlubuCore.csproj", "FlubuCore.Tests/FlubuCore.Tests.csproj", "FlubuCore.Tool/FlubuCore.Tool.csproj"))
+            .AddCoreTask(x => x.UpdateNetCoreVersionTask("FlubuCore/FlubuCore.csproj", "FlubuCore.Tests/FlubuCore.Tests.csproj", "FlubuCore.Tool/FlubuCore.Tool.csproj", "FlubuCore.Iis.Tasks/FlubuCore.Iis.Tasks.csproj", "FlubuCore.Ssh.Tasks/FlubuCore.Ssh.Tasks.csproj"))
             .AddCoreTask(x => x.Build())
             .DependsOn(buildVersion);
 
@@ -67,7 +69,7 @@ public class  BuildScript : DefaultBuildScript
             .DependsOn(buildVersion);
 
         context.CreateTarget("pack.local")
-            .SetDescription("Packs FlubuCore and FlubuCore.Tool into the repository's local-feed folder, which the webapi solution restores from until the version is published.")
+            .SetDescription("Packs FlubuCore, FlubuCore.Tool and the core task plugins into the repository's local-feed folder, which the webapi solution restores from until the version is published.")
             .ForEach(_projectsToPack, (project, target) =>
                 {
                     target.AddCoreTask(x => x.Pack()
@@ -113,7 +115,7 @@ public class  BuildScript : DefaultBuildScript
         var compileLinux = context
             .CreateTarget("compile.linux")
             .SetDescription("Compiles the VS solution")
-            .AddCoreTask(x => x.UpdateNetCoreVersionTask("FlubuCore/FlubuCore.csproj", "FlubuCore.Tests/FlubuCore.Tests.csproj", "FlubuCore.Tool/FlubuCore.Tool.csproj"))
+            .AddCoreTask(x => x.UpdateNetCoreVersionTask("FlubuCore/FlubuCore.csproj", "FlubuCore.Tests/FlubuCore.Tests.csproj", "FlubuCore.Tool/FlubuCore.Tool.csproj", "FlubuCore.Iis.Tasks/FlubuCore.Iis.Tasks.csproj", "FlubuCore.Ssh.Tasks/FlubuCore.Ssh.Tasks.csproj"))
             .AddCoreTask(x => x.Restore())
             .DependsOn(buildVersion);
 
@@ -156,6 +158,14 @@ public class  BuildScript : DefaultBuildScript
             .DoNotFailOnError(e => { Console.WriteLine($"Failed to publish FlubuCore.Tool. exception: {e.Message}"); })
             .ServerUrl("https://www.nuget.org/api/v2/package")
             .ApiKey(NugetApiKey).Execute(context);
+
+        foreach (var plugin in new[] { "FlubuCore.Iis.Tasks", "FlubuCore.Ssh.Tasks" })
+        {
+            context.CoreTasks().NugetPush(Output.CombineWith($"{plugin}.{nugetVersion}.nupkg"))
+                .DoNotFailOnError(e => { Console.WriteLine($"Failed to publish {plugin}. exception: {e.Message}"); })
+                .ServerUrl("https://www.nuget.org/api/v2/package")
+                .ApiKey(NugetApiKey).Execute(context);
+        }
 
         var task = context.Tasks().PublishNuGetPackageTask("FlubuCore.Runner", @"Nuget\FlubuCoreRunner.nuspec");
         task.NugetServerUrl("https://www.nuget.org/api/v2/package")

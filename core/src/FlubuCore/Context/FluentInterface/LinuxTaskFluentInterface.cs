@@ -7,25 +7,7 @@ namespace FlubuCore.Context.FluentInterface
     {
         public TaskContext Context { get; set; }
 
-        public SshCommandTask SshCommand(string host, string username, string password)
-        {
-            return Context.CreateTask<SshCommandTask>(host, username, password);
-        }
-
-        public SshCommandTask SshCommand(string host, string username)
-        {
-            return Context.CreateTask<SshCommandTask>(host, username);
-        }
-
-        public SshCopyTask SshCopy(string host, string username)
-        {
-            return Context.CreateTask<SshCopyTask>(host, username);
-        }
-
-        public SshCopyTask SshCopy(string host, string username, string password)
-        {
-            return Context.CreateTask<SshCopyTask>(host, username, password);
-        }
+        ITaskContext ILinuxTaskFluentInterface.Context => Context;
 
         public SystemCtlTask SystemCtlTask(string command, string service)
         {

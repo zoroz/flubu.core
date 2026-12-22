@@ -27,7 +27,6 @@ namespace FlubuCore.Tests
                 .AddTransient<ICoreTaskFluentInterface, CoreTaskFluentInterface>()
                 .AddTransient<ITaskFluentInterface, TaskFluentInterface>()
                 .AddTransient<ILinuxTaskFluentInterface, LinuxTaskFluentInterface>()
-                .AddTransient<IIisTaskFluentInterface, IisTaskFluentInterface>()
                 .AddSingleton<IHttpClientFactory, HttpClientFactory>()
 
                 .BuildServiceProvider();

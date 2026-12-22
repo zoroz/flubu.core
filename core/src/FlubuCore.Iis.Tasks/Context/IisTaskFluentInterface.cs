@@ -10,7 +10,7 @@ namespace FlubuCore.Context.FluentInterface
 {
     public class IisTaskFluentInterface : IIisTaskFluentInterface
     {
-        public TaskContext Context { get; set; }
+        public ITaskContext Context { get; set; }
 
         public ICreateWebsiteTask CreateWebsiteTask()
         {

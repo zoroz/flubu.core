@@ -25,7 +25,6 @@ namespace FlubuCore.Tests
                 .AddTransient<ICoreTaskFluentInterface, CoreTaskFluentInterface>()
                 .AddTransient<ITaskFluentInterface, TaskFluentInterface>()
                 .AddTransient<ILinuxTaskFluentInterface, LinuxTaskFluentInterface>()
-                .AddTransient<IIisTaskFluentInterface, IisTaskFluentInterface>()
                 .AddTransient<IGitFluentInterface, GitFluentInterface>()
                 .AddTransient<DockerFluentInterface>()
                 .AddTransient<IToolsFluentInterface, ToolsFluentInterface>()
