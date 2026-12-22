@@ -85,15 +85,21 @@ namespace FlubuCore
             return metadataStart >= 0 ? version.Substring(0, metadataStart) : version;
         }
 
-        private static async Task<int> FlubuStartup(string[] args)
+        /// <summary>
+        /// Services for parsing the command line and loading the build script, before the script's own services exist.
+        /// </summary>
+        internal static IServiceCollection CreateStartupServices()
         {
-            IServiceCollection startUpServiceCollection = new ServiceCollection();
-
-            startUpServiceCollection.AddScriptAnalyzers()
+            return new ServiceCollection()
+                .AddScriptAnalyzers()
                 .AddCoreComponents()
                 .AddCommandComponents(false)
-                .AddParserComponents()
-                .AddScriptAnalyzers();
+                .AddParserComponents();
+        }
+
+        private static async Task<int> FlubuStartup(string[] args)
+        {
+            IServiceCollection startUpServiceCollection = CreateStartupServices();
 
             Services.AddFlubuLogging(startUpServiceCollection);
 
