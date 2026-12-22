@@ -13,7 +13,7 @@ using FlubuCore.Scripting.Attributes;
 using FlubuCore.Tasks.NetCore;
 
 /// <summary>
-/// Build script for FlubuCore.WebApi.sln: the web api server, its client and model packages and the
+/// Build script for FlubuCore.WebApi.slnx: the web api server, its client and model packages and the
 /// FlubuCore.WebApi.Tasks plugin. FlubuCore is referenced as a NuGet package (same version as the CHANGELOG.md at the
 /// repository root); unreleased versions come from the local-feed folder, filled by `flubu pack.local` in core/src.
 /// </summary>
@@ -41,7 +41,7 @@ public class BuildScript : DefaultBuildScript
 
     [ProductId] public string ProductId { get; set; } = "FlubuCore.WebApi";
 
-    [SolutionFileName] public string SolutionFileName { get; set; } = "FlubuCore.WebApi.sln";
+    [SolutionFileName] public string SolutionFileName { get; set; } = "FlubuCore.WebApi.slnx";
 
     [BuildConfiguration] public string BuildConfiguration { get; set; } = "Release";
 

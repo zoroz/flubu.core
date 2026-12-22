@@ -1,0 +1,16 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Build.csproj" />
+  <Project Path="Deploy/Deploy.csproj" />
+  <Project Path="FlubuCore.LiteDb/FlubuCore.LiteDb.csproj" />
+  <Project Path="FlubuCore.WebApi.Client/FlubuCore.WebApi.Client.csproj" />
+  <Project Path="FlubuCore.WebApi.Model/FlubuCore.WebApi.Model.csproj" />
+  <Project Path="FlubuCore.WebApi.Tasks/FlubuCore.WebApi.Tasks.csproj" />
+  <Project Path="FlubuCore.WebApi.Tests/FlubuCore.WebApi.Tests.csproj" />
+  <Project Path="FlubuCore.WebApi.Updater/FlubuCore.WebApi.Updater.csproj" />
+  <Project Path="FlubuCore.WebApi/FlubuCore.WebApi.csproj" />
+</Solution>

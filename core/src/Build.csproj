@@ -138,7 +138,7 @@
   <ItemGroup>
     <None Remove=".gitignore" />
     <None Remove="appveyor.yml" />
-    <None Remove="flubu.sln.DotSettings" />
+    <None Remove="flubu.slnx.DotSettings" />
     <None Remove="project.json" />
     <None Remove="project.lock.json" />
     <None Remove="stylecop.json" />

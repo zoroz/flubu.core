@@ -10,11 +10,13 @@ The code is split into independent parts, each with its own `src/` folder, solut
 
 | Folder | Solution | Contents |
 |---|---|---|
-| `core/src` | `flubu.sln` | `FlubuCore`, runner (`dotnet-flubu`, `FlubuCore.Tool`), task plugins `FlubuCore.Iis.Tasks` / `FlubuCore.Ssh.Tasks`, `FlubuCore.ConsoleTestApp`, tests, VS extension |
-| `webapi/src` | `FlubuCore.WebApi.sln` | `FlubuCore.WebApi` (server), `FlubuCore.WebApi.Client` / `.Model`, `FlubuCore.WebApi.Tasks` (plugin), `FlubuCore.LiteDb`, `.Updater`, `.Tests`, `Deploy` |
-| `analyzers/src` | `FlubuCore.Analyzers.sln` | `FlubuCore.Analyzers`, `.Tests` |
-| `task_generator/src` | `FlubuCore.TaskGenerator.sln` | `FlubuCore.TaskGenerator`, `.Tests` (dev tool, no build script) |
-| `template/src` | `BuildScript.sln` | `dotnet new` template (`FlubuCore.Template.nuspec`, packed by hand with the bundled `NuGet.exe`) |
+| `core/src` | `flubu.slnx` | `FlubuCore`, runner (`dotnet-flubu`, `FlubuCore.Tool`), task plugins `FlubuCore.Iis.Tasks` / `FlubuCore.Ssh.Tasks`, `FlubuCore.ConsoleTestApp`, tests, VS extension |
+| `webapi/src` | `FlubuCore.WebApi.slnx` | `FlubuCore.WebApi` (server), `FlubuCore.WebApi.Client` / `.Model`, `FlubuCore.WebApi.Tasks` (plugin), `FlubuCore.LiteDb`, `.Updater`, `.Tests`, `Deploy` |
+| `analyzers/src` | `FlubuCore.Analyzers.slnx` | `FlubuCore.Analyzers`, `.Tests` |
+| `task_generator/src` | `FlubuCore.TaskGenerator.slnx` | `FlubuCore.TaskGenerator`, `.Tests` (dev tool, no build script) |
+| `template/src` | `BuildScript.slnx` | `dotnet new` template (`FlubuCore.Template.nuspec`, packed by hand with the bundled `NuGet.exe`) |
+
+Solutions use the XML `.slnx` format (needs .NET SDK 9.0.200+ / Visual Studio 17.13+ / a current Rider); add projects with `dotnet sln <file>.slnx add <project>`. The `.sln` files under `core/src/FlubuCore.Tests/TestData` are test inputs for FlubuCore's solution parser, not solutions to open.
 
 `tools/` at the root holds checked-in third-party binaries shared by the parts: `LibZ.Tool` (core's `merge` target), the VS Task Runner SDK dll (`Flubu.VisualStudio`), coverage tools, and `tools/packages/` (DLLs bundled into the WebApi deployment zips). Exception: `core/src/packages/NuGet.CommandLine.4.4.1` must stay where it is, because FlubuCore's `NuGetCmdLineTask` (used by `PublishNuGetPackageTask` to publish `FlubuCore.Runner`) looks for `packages/NuGet.CommandLine.*` relative to the working directory.
 
@@ -38,7 +40,7 @@ Plain dotnet CLI also works for day-to-day work:
 
 ```sh
 cd core/src
-dotnet build flubu.sln
+dotnet build flubu.slnx
 dotnet test FlubuCore.Tests/FlubuCore.Tests.csproj --filter "Category!=OnlyWindows"   # on non-Windows
 dotnet test FlubuCore.Tests/FlubuCore.Tests.csproj --filter "FullyQualifiedName~TargetCreatorTests"
 ```

@@ -151,7 +151,7 @@ webapi/src/FlubuCore.WebApi.Client/.vs/
 /core/src/FlubuCore.Tests/TestData/.vs
 /core/src/FlubuCore.Tests/TestData/TestCsProj.csproj.user
 /core/src/FlubuCore.Tests/TestData/obj/Debug
-/core/src/flubu.sln.DotSettings.user
+/core/src/flubu.slnx.DotSettings.user
 template/src/BuildScript/obj/
 template/src/BuildScript/bin/
 template/src/.vs/

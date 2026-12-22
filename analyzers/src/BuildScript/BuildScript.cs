@@ -7,7 +7,7 @@ using FlubuCore.Scripting;
 using FlubuCore.Scripting.Attributes;
 
 /// <summary>
-/// Build script for FlubuCore.Analyzers.sln. The analyzers are versioned (PackageVersion in FlubuCore.Analyzers.csproj)
+/// Build script for FlubuCore.Analyzers.slnx. The analyzers are versioned (PackageVersion in FlubuCore.Analyzers.csproj)
 /// and published independently of FlubuCore; FlubuCore consumes them only as the FlubuCore.Analyzers NuGet package.
 /// </summary>
 [Reference("System.Xml.Linq.XDocument, System.Xml.Linq")]
@@ -20,7 +20,7 @@ public class BuildScript : DefaultBuildScript
 
     public FullPath Output => RootDirectory.CombineWith("output");
 
-    [SolutionFileName] public string SolutionFileName { get; set; } = "FlubuCore.Analyzers.sln";
+    [SolutionFileName] public string SolutionFileName { get; set; } = "FlubuCore.Analyzers.slnx";
 
     [BuildConfiguration] public string BuildConfiguration { get; set; } = "Release";
 

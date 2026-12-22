@@ -132,8 +132,6 @@ namespace FlubuCore.WebApi.Infrastructure
                 .AddTransient<GenerateCommonAssemblyInfoTask>()
                 .AddTransient<FetchBuildVersionFromFileTask>()
                 .AddTransient<FetchVersionFromExternalSourceTask>()
-                .AddTransient<CreateWebsiteTask>()
-                .AddTransient<AddWebsiteBindingTask>()
                 .AddTransient<OpenCoverTask>()
                 .AddTask<LoadSolutionTask>()
                 .AddTask<CompileSolutionTask>()

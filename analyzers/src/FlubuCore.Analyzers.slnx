@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Build.csproj" />
+  <Project Path="FlubuCore.Analyzers.Tests/FlubuCore.Analyzers.Tests.csproj" />
+  <Project Path="FlubuCore.Analyzers/FlubuCore.Analyzers.csproj" />
+</Solution>

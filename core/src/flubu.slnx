@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Build.csproj" />
+  <Project Path="dotnet-flubu/dotnet-flubu.csproj" />
+  <Project Path="FlubuCore.ConsoleTestApp/FlubuCore.ConsoleTestApp.csproj" />
+  <Project Path="FlubuCore.Iis.Tasks/FlubuCore.Iis.Tasks.csproj" />
+  <Project Path="FlubuCore.Ssh.Tasks/FlubuCore.Ssh.Tasks.csproj" />
+  <Project Path="FlubuCore.Tests/FlubuCore.Tests.csproj" />
+  <Project Path="FlubuCore.Tool/FlubuCore.Tool.csproj" />
+  <Project Path="FlubuCore/FlubuCore.csproj" />
+</Solution>

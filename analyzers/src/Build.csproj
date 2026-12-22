@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Build script project for FlubuCore.Analyzers.sln. Run targets from this folder with `flubu <target>`. -->
+  <!-- Build script project for FlubuCore.Analyzers.slnx. Run targets from this folder with `flubu <target>`. -->
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
     <AssemblyName>Build</AssemblyName>

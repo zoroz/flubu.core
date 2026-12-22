@@ -23,7 +23,7 @@ public class  BuildScript : DefaultBuildScript
 
     [ProductId] public string ProductId { get; set; } = "FlubuCore";
 
-    [SolutionFileName] public string SolutionFileName { get; set; } = "flubu.sln";
+    [SolutionFileName] public string SolutionFileName { get; set; } = "flubu.slnx";
 
     [BuildConfiguration] public string BuildConfiguration { get; set; } = "Release";
 
