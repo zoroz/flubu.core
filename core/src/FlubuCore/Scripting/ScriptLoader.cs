@@ -106,20 +106,20 @@ namespace FlubuCore.Scripting
                 oldWay = true;
             }
 
-            var references = GetBuildScriptReferences(args, projectFileAnalyzerResult, scriptAnalyzerResult,
-                oldWay, buildScriptFilePath);
-
             if (oldWay)
             {
-                return await CreateBuildScriptInstanceOldWay(buildScriptFilePath, references, code,
+                var oldWayReferences = GetBuildScriptReferences(args, projectFileAnalyzerResult, scriptAnalyzerResult,
+                    oldWay, buildScriptFilePath, out _);
+                return await CreateBuildScriptInstanceOldWay(buildScriptFilePath, oldWayReferences, code,
                     scriptAnalyzerResult);
             }
 
             Assembly assembly;
             if (!scriptAnalyzerResult.ScriptAttributes.Contains(ScriptConfigAttributes.AlwaysRecompileScript))
             {
+                // Checked before resolving references: a cached script only needs its runtime assemblies loaded.
                 assembly = TryLoadBuildScriptFromAssembly(buildScriptAssemblyPath, buildScriptFilePath,
-                    scriptAnalyzerResult, projectFileAnalyzerResult);
+                    scriptAnalyzerResult, projectFileAnalyzerResult, args);
 
                 if (assembly != null)
                 {
@@ -127,8 +127,12 @@ namespace FlubuCore.Scripting
                 }
             }
 
+            var references = GetBuildScriptReferences(args, projectFileAnalyzerResult, scriptAnalyzerResult,
+                oldWay, buildScriptFilePath, out var runtimeAssemblies);
+
             code.Insert(0, $"#line 1 \"{buildScriptFilePath}\"");
             assembly = CompileBuildScript(buildScriptAssemblyPath, buildScriptFilePath, references, string.Join("\r\n", code));
+            WriteBuildScriptCacheInfo(buildScriptAssemblyPath, scriptAnalyzerResult, projectFileAnalyzerResult, runtimeAssemblies);
             return CreateBuildScriptInstance(assembly, buildScriptFilePath);
         }
 
@@ -147,7 +151,39 @@ namespace FlubuCore.Scripting
             return buildScript;
         }
 
-        private Assembly TryLoadBuildScriptFromAssembly(string buildScriptAssemblyPath, string buildScriptFilePath, ScriptAnalyzerResult scriptAnalyzerResult, ProjectFileAnalyzerResult projectFileAnalyzerResult)
+        /// <summary>
+        /// Files the script's references were resolved from besides its own sources: the NuGet restore results.
+        /// </summary>
+        private static List<string> GetReferenceInputFiles(ScriptAnalyzerResult scriptAnalyzerResult, ProjectFileAnalyzerResult projectFileAnalyzerResult)
+        {
+            var inputs = new List<string>();
+            if (projectFileAnalyzerResult.HasAnyNugetReferences)
+            {
+                inputs.Add(NugetPackageResolver.GetProjectAssetsFile(projectFileAnalyzerResult.ProjectFileLocation));
+            }
+            else if (scriptAnalyzerResult.NugetPackageReferences?.Count > 0)
+            {
+                inputs.Add(NugetPackageResolver.DirectivesProjectAssetsFile);
+            }
+
+            return inputs;
+        }
+
+        private void WriteBuildScriptCacheInfo(string buildScriptAssemblyPath, ScriptAnalyzerResult scriptAnalyzerResult, ProjectFileAnalyzerResult projectFileAnalyzerResult, List<string> runtimeAssemblies)
+        {
+            try
+            {
+                BuildScriptCacheInfo.Create(GetReferenceInputFiles(scriptAnalyzerResult, projectFileAnalyzerResult), runtimeAssemblies)
+                    .Write(buildScriptAssemblyPath);
+            }
+            catch (Exception e)
+            {
+                // Without the cache info the script is just compiled again next time.
+                _log.LogDebug($"Could not write build script cache info: {e.Message}");
+            }
+        }
+
+        private Assembly TryLoadBuildScriptFromAssembly(string buildScriptAssemblyPath, string buildScriptFilePath, ScriptAnalyzerResult scriptAnalyzerResult, ProjectFileAnalyzerResult projectFileAnalyzerResult, CommandArguments args)
         {
             if (!File.Exists(buildScriptAssemblyPath))
             {
@@ -209,6 +245,27 @@ namespace FlubuCore.Scripting
                     return null;
                 }
             }
+
+            var cacheInfo = BuildScriptCacheInfo.Read(buildScriptAssemblyPath);
+            if (cacheInfo == null)
+            {
+                _log.LogDebug("Recompiling build script: no cache info next to the compiled script.");
+                return null;
+            }
+
+            var invalidReason = cacheInfo.GetInvalidReason();
+            if (invalidReason != null)
+            {
+                _log.LogDebug($"Recompiling build script: {invalidReason}.");
+                return null;
+            }
+
+            // FlubuLib and --assemblyDirectories folders are read on every run, as before.
+            var runtimeAssemblies = cacheInfo.RuntimeAssemblies
+                .Concat(FindAssemblyReferencesInDirectories(args.AssemblyDirectories).Where(x => !IsReferenceAssemblyPath(x)))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            LoadIntoDefaultAssemblyLoadContext(runtimeAssemblies);
 
             return Assembly.Load(File.ReadAllBytes(buildScriptAssemblyPath), File.ReadAllBytes(Path.ChangeExtension(buildScriptAssemblyPath, "pdb")));
         }
@@ -288,8 +345,11 @@ namespace FlubuCore.Scripting
             }
         }
 
-        private IEnumerable<MetadataReference> GetBuildScriptReferences(CommandArguments args, ProjectFileAnalyzerResult projectFileAnalyzerResult, ScriptAnalyzerResult scriptAnalyzerResult, bool oldWay, string pathToBuildScript)
+        /// <param name="runtimeAssemblies">The assemblies loaded for the script (NuGet packages, csproj and script references),
+        /// without those from assembly directories, which are read on every run; empty on .NET Framework.</param>
+        private IEnumerable<MetadataReference> GetBuildScriptReferences(CommandArguments args, ProjectFileAnalyzerResult projectFileAnalyzerResult, ScriptAnalyzerResult scriptAnalyzerResult, bool oldWay, string pathToBuildScript, out List<string> runtimeAssemblies)
         {
+            runtimeAssemblies = new List<string>();
             var flubuCoreAssembly = typeof(DefaultBuildScript).GetTypeInfo().Assembly;
 
             //// Default assemblies that should be referenced.
@@ -345,10 +405,14 @@ namespace FlubuCore.Scripting
             // csproj refs, FlubuLib directories). Do NOT load host DependencyContext
             // compile libraries — the runtime already manages those.
             // Also filter out ref assemblies from directories.
-            var runtimeLoadPaths = assemblyReferences
+            runtimeAssemblies = assemblyReferences
                 .Where(x => !x.IsFromDependencyContext && !string.IsNullOrEmpty(x.FullPath))
                 .Where(x => !x.IsCompileOnly || !string.IsNullOrEmpty(x.RuntimePath))
                 .Select(x => !string.IsNullOrEmpty(x.RuntimePath) ? x.RuntimePath : x.FullPath)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var runtimeLoadPaths = runtimeAssemblies
                 .Concat(directoryAssemblyPaths.Where(x => !IsReferenceAssemblyPath(x)))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();

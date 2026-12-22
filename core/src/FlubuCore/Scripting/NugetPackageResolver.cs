@@ -17,6 +17,11 @@ namespace FlubuCore.Scripting
 {
     public class NugetPackageResolver : INugetPackageResolver
     {
+        /// <summary>
+        /// Restore result of the project generated for [NugetPackage] directives (relative to the working directory).
+        /// </summary>
+        internal const string DirectivesProjectAssetsFile = "./obj/project.assets.json";
+
         private readonly ICommandFactory _commandFactory;
         private readonly IFileWrapper _file;
 
@@ -31,6 +36,14 @@ namespace FlubuCore.Scripting
             _flubuEnvironmentService = flubuEnvironmentService;
         }
 
+        /// <summary>
+        /// Restore result of the build script's csproj.
+        /// </summary>
+        internal static string GetProjectAssetsFile(string csprojLocation)
+        {
+            return Path.Combine(Path.GetDirectoryName(csprojLocation), "obj", "project.assets.json");
+        }
+
         public List<AssemblyInfo> ResolveNugetPackagesFromDirectives(List<NugetPackageReference> packageReferences, string pathToBuildScript)
         {
             if (packageReferences == null || packageReferences.Count == 0)
@@ -41,7 +54,7 @@ namespace FlubuCore.Scripting
             var hostFramework = GetHostFramework();
             var targetFrameworkShortName = hostFramework.GetShortFolderName();
             const string nugetPropsFile = "./obj/FlubuGen.csproj.nuget.g.props";
-            const string projectAssetsJsonFile = "./obj/project.assets.json";
+            const string projectAssetsJsonFile = DirectivesProjectAssetsFile;
             bool nugetPropsFileExists = _file.Exists(nugetPropsFile);
             bool mustRestore = true;
 
@@ -96,7 +109,7 @@ namespace FlubuCore.Scripting
             var csprojDir = Path.GetDirectoryName(csprojLocation);
             var csprojFileName = Path.GetFileName(csprojLocation);
             var nugetPropsLocation = Path.Combine(csprojDir, "obj", csprojFileName + ".nuget.g.props");
-            var projectAssetsJsonPath = Path.Combine(csprojDir, "obj", "project.assets.json");
+            var projectAssetsJsonPath = GetProjectAssetsFile(csprojLocation);
             bool nugetPropsFileExists = _file.Exists(nugetPropsLocation);
             bool mustRestore = true;
 
