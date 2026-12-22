@@ -84,7 +84,7 @@ public class  BuildScript : DefaultBuildScript
 
         var flubuTests = context.CreateTarget("test")
             .SetDescription("Runs all tests in solution.")
-            .AddCoreTask(x => x.Test().Project("FlubuCore.Tests\\FlubuCore.Tests.csproj"));
+            .AddCoreTask(x => x.Test().Project("FlubuCore.Tests/FlubuCore.Tests.csproj"));
 
         var nugetPublish = context.CreateTarget("nuget.publish")
             .SetDescription("Publishes all FlubuCore nuget packages.")
@@ -121,7 +121,7 @@ public class  BuildScript : DefaultBuildScript
 
         var flubuTestsLinux = context.CreateTarget("test.linux")
             .SetDescription("Runs all tests in solution.")
-            .AddCoreTask(x => x.Test().Project("FlubuCore.Tests\\FlubuCore.Tests.csproj").AddFilter("Category!=OnlyWindows"));
+            .AddCoreTask(x => x.Test().Project("FlubuCore.Tests/FlubuCore.Tests.csproj").WithArguments("--filter-not-trait", "Category=OnlyWindows"));
 
         context.CreateTarget("rebuild.linux")
             .SetDescription("Rebuilds the solution.")

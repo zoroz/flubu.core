@@ -25,7 +25,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_ExecuteSimpleScript_Sucesfull()
+        public async Task ExecuteScript_ExecuteSimpleScript_Sucesfull()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -81,7 +81,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_OnErrorTest_Sucesfull()
+        public async Task ExecuteScript_OnErrorTest_Sucesfull()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -113,7 +113,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_OnFinallyTest_Sucesfull()
+        public async Task ExecuteScript_OnFinallyTest_Sucesfull()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -138,7 +138,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_RequiresTest_Sucesfull()
+        public async Task ExecuteScript_RequiresTest_Sucesfull()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -160,7 +160,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_MainCommandEmpty_ThrowsBadRequest()
+        public async Task ExecuteScript_MainCommandEmpty_ThrowsBadRequest()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -175,7 +175,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_ScriptNotFound_ThrowsBadRequest()
+        public async Task ExecuteScript_ScriptNotFound_ThrowsBadRequest()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -193,7 +193,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_TargetNotFound_ThrowsBadRequest()
+        public async Task ExecuteScript_TargetNotFound_ThrowsBadRequest()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -214,7 +214,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_TargetThrowsException_ThrowsInternalServer()
+        public async Task ExecuteScript_TargetThrowsException_ThrowsInternalServer()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -238,7 +238,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void ExecuteScript_WhenTest_Sucesfull()
+        public async Task ExecuteScript_WhenTest_Sucesfull()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -276,7 +276,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void UploadScript_Succesfull()
+        public async Task UploadScript_Succesfull()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;
@@ -290,7 +290,7 @@ namespace FlubuCore.WebApi.Tests.ClientTests
         }
 
         [Fact]
-        public async void UploadScript_NotAllowedExtension_ThrowsForbiden()
+        public async Task UploadScript_NotAllowedExtension_ThrowsForbiden()
         {
             var token = await Client.GetTokenAsync(new GetTokenRequest { Username = "User", Password = "password" });
             Client.Token = token.Token;

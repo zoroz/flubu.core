@@ -41,11 +41,11 @@ Plain dotnet CLI also works for day-to-day work:
 ```sh
 cd core/src
 dotnet build flubu.slnx
-dotnet test FlubuCore.Tests/FlubuCore.Tests.csproj --filter "Category!=OnlyWindows"   # on non-Windows
-dotnet test FlubuCore.Tests/FlubuCore.Tests.csproj --filter "FullyQualifiedName~TargetCreatorTests"
+dotnet test --project FlubuCore.Tests/FlubuCore.Tests.csproj --filter-not-trait "Category=OnlyWindows"   # on non-Windows
+dotnet test --project FlubuCore.Tests/FlubuCore.Tests.csproj --filter-class "*TargetCreatorTests"
 ```
 
-Test projects (xUnit, Moq): `FlubuCore.Tests` (core), `FlubuCore.WebApi.Tests` (webapi), `FlubuCore.Analyzers.Tests` (analyzers). Tests that only work on Windows are marked `[Trait("Category", "OnlyWindows")]`.
+Test projects (xUnit v3 on Microsoft.Testing.Platform, Moq; the root `global.json` switches `dotnet test` to the MTP runner, so use `--project` and the xUnit filter options `--filter-class` / `--filter-method` / `--filter-trait` / `--filter-not-trait`, not VSTest `--filter` expressions; tests are `async Task`, never `async void`): `FlubuCore.Tests` (core), `FlubuCore.WebApi.Tests` (webapi), `FlubuCore.Analyzers.Tests` (analyzers). Tests that only work on Windows are marked `[Trait("Category", "OnlyWindows")]`.
 
 `FlubuCore`, `FlubuCore.WebApi.Client` and `FlubuCore.WebApi.Tasks` target `netstandard2.0;net462`; `dotnet-flubu` is `net462`; `FlubuCore.Tool` is `net8.0;net9.0;net10.0`; the WebApi server and the test projects are `net10.0`. `Build.csproj` files and `Deploy` are still `netcoreapp3.1`.
 
