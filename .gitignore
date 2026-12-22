@@ -170,3 +170,7 @@ core/src/FlubuCore.Iis.Tasks/bin/
 core/src/FlubuCore.Iis.Tasks/obj/
 core/src/FlubuCore.Ssh.Tasks/bin/
 core/src/FlubuCore.Ssh.Tasks/obj/
+
+# samples build output
+/samples/**/bin/
+/samples/**/obj/

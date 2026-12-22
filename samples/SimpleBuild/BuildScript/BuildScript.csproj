@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Build script project: gives IntelliSense and tells the flubu runner which packages the script uses.
+    netstandard2.0 so the resolved assemblies load both in flubu.exe (.NET Framework 4.8) and in the
+    flubu dotnet tool (.NET 10 / 11).
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FlubuCore" Version="11.0.0" />
+    <PackageReference Include="FlubuCore.Iis.Tasks" Version="11.0.0" />
+    <PackageReference Include="FlubuCore.Ssh.Tasks" Version="11.0.0" />
+  </ItemGroup>
+
+</Project>

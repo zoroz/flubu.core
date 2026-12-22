@@ -157,7 +157,13 @@ namespace FlubuCore.Scripting
             var resolvedDependencies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var lockFile = new LockFileFormat().Read(projectAssetsJsonPath);
 
-            var target = lockFile.GetTarget(hostFramework, runtimeIdentifier: null);
+            // Exact match first; otherwise the nearest framework the host can consume, as NuGet does
+            // (e.g. a netstandard2.0 build script project used by the net11.0 tool or the net48 flubu.exe).
+            var target = lockFile.GetTarget(hostFramework, runtimeIdentifier: null)
+                         ?? NuGetFrameworkUtility.GetNearest(
+                             lockFile.Targets.Where(t => string.IsNullOrEmpty(t.RuntimeIdentifier)),
+                             hostFramework,
+                             t => t.TargetFramework);
             if (target == null)
             {
                 var availableTargets = string.Join(", ", lockFile.Targets.Select(t => t.TargetFramework.GetShortFolderName()));
