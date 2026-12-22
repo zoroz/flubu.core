@@ -1,6 +1,6 @@
 ﻿using FlubuCore.Context;
 using FlubuCore.Tasks.NetCore;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Tasks
@@ -13,14 +13,14 @@ namespace FlubuCore.Tests.Tasks
         {
             _task = new DotnetRestoreTask();
             _task.Executable("dotnet");
-            Tasks.Setup(x => x.RunProgramTask("dotnet")).Returns(RunProgramTask.Object);
+            Tasks.RunProgramTask("dotnet").Returns(RunProgramTask);
         }
 
         [Fact]
         public void ConfigurationAndProjectFromFluentInterfaceConfigurationTest()
         {
             _task.Project("project");
-            _task.ExecuteVoid(Context.Object);
+            _task.ExecuteVoid(Context);
             Assert.Single(_task.GetArguments());
             Assert.Equal("project", _task.GetArguments()[0]);
         }
@@ -29,15 +29,15 @@ namespace FlubuCore.Tests.Tasks
         public void ConfigurationAndProjectFromFluentInterfaceWithArgumentsTest()
         {
             _task.WithArguments("project");
-            _task.ExecuteVoid(Context.Object);
+            _task.ExecuteVoid(Context);
             Assert.Equal("project", _task.GetArguments()[0]);
         }
 
         [Fact]
         public void ConfigurationAndProjectFromBuildPropertiesTest()
         {
-            Properties.Setup(x => x.Get<string>(BuildProps.SolutionFileName, null,  It.IsAny<string>())).Returns("project2");
-            _task.ExecuteVoid(Context.Object);
+            Properties.Get<string>(BuildProps.SolutionFileName, Arg.Is<string>(x => x == null), Arg.Any<string>()).Returns("project2");
+            _task.ExecuteVoid(Context);
             Assert.Single(_task.GetArguments());
             Assert.Equal("project2", _task.GetArguments()[0]);
         }
@@ -47,7 +47,7 @@ namespace FlubuCore.Tests.Tasks
         {
             _task.WithArguments("-c", "release", "somearg", "-sf");
             _task.Project("project");
-            _task.ExecuteVoid(Context.Object);
+            _task.ExecuteVoid(Context);
             Assert.Equal("project", _task.GetArguments()[0]);
         }
     }

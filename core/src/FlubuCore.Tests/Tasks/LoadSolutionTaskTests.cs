@@ -1,6 +1,6 @@
 ﻿using FlubuCore.Tasks.Solution;
 using FlubuCore.Tasks.Solution.VSSolutionBrowsing;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Tasks
@@ -10,9 +10,9 @@ namespace FlubuCore.Tests.Tasks
         [Fact]
         public void LoadSimpleSolutionWithDuplicateProps()
         {
-            Properties.Setup(i => i.Set<VSSolution>("solution", It.IsAny<VSSolution>(), true));
             var task = new LoadSolutionTask("TestData/TestSln.sln");
-            task.ExecuteVoid(Context.Object);
+            task.ExecuteVoid(Context);
+            Properties.Received().Set<VSSolution>("solution", Arg.Any<VSSolution>(), true);
         }
     }
 }

@@ -3,11 +3,11 @@ using FlubuCore.Context;
 using FlubuCore.Context.FluentInterface.Interfaces;
 using FlubuCore.Scripting;
 using FlubuCore.Scripting.Attributes;
-using Moq;
+using NSubstitute;
 
 namespace FlubuCore.WebApi.Tests
 {
-    [NugetPackage("Moq", "4.8.2")]
+    [NugetPackage("NSubstitute", "6.2.0")]
     public class SimpleScript : DefaultBuildScript
     {
         public string RequiredParam { get; set; }
@@ -63,9 +63,9 @@ namespace FlubuCore.WebApi.Tests
                     },
                     when: c => { return true; });
 
-            Mock<ITaskContext> context = new Mock<ITaskContext>();
-            Mock<ITaskFluentInterface> tf = new Mock<ITaskFluentInterface>();
-            context.Setup(x => x.Tasks()).Returns(tf.Object);
+            ITaskContext context = Substitute.For<ITaskContext>();
+            ITaskFluentInterface tf = Substitute.For<ITaskFluentInterface>();
+            context.Tasks().Returns(tf);
         }
 
         public void SuccesfullTarget(ITaskContext session, string fileName)

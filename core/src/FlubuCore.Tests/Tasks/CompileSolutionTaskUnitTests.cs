@@ -4,19 +4,19 @@ using FlubuCore.Context;
 using FlubuCore.Services;
 using FlubuCore.Tasks.Process;
 using FlubuCore.Tasks.Solution;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Tasks
 {
     public class CompileSolutionTaskUnitTests : TaskUnitTestBase
     {
-        private readonly Mock<IFlubuEnvironmentService> _flubuEnviroment;
+        private readonly IFlubuEnvironmentService _flubuEnviroment;
         private CompileSolutionTask _task;
 
         public CompileSolutionTaskUnitTests()
         {
-            _flubuEnviroment = new Mock<IFlubuEnvironmentService>();
+            _flubuEnviroment = Substitute.For<IFlubuEnvironmentService>();
         }
 
         [Fact]
@@ -25,8 +25,8 @@ namespace FlubuCore.Tests.Tasks
             SetupMsBuildVersions();
             SetupRunProgramTask();
 
-            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment.Object);
-            _task.ExecuteVoid(Context.Object);
+            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment);
+            _task.ExecuteVoid(Context);
         }
 
         [Fact]
@@ -35,9 +35,9 @@ namespace FlubuCore.Tests.Tasks
             SetupMsBuildVersions();
             SetupRunProgramTask();
 
-            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment.Object);
+            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment);
             _task.SetToolsVersion(new Version("4.0"));
-            _task.ExecuteVoid(Context.Object);
+            _task.ExecuteVoid(Context);
         }
 
         [Fact]
@@ -46,9 +46,9 @@ namespace FlubuCore.Tests.Tasks
             SetupMsBuildVersions(include40: false);
             SetupRunProgramTask();
 
-            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment.Object);
+            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment);
             _task.SetToolsVersion(new Version("4.0"));
-            _task.ExecuteVoid(Context.Object);
+            _task.ExecuteVoid(Context);
         }
 
         [Fact]
@@ -56,16 +56,16 @@ namespace FlubuCore.Tests.Tasks
         {
             SetupMsBuildVersions(include40: false, include120: false);
 
-            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment.Object);
+            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment);
             _task.SetToolsVersion(new Version("4.0"));
-            TaskExecutionException ex = Assert.Throws<TaskExecutionException>(() => _task.ExecuteVoid(Context.Object));
+            TaskExecutionException ex = Assert.Throws<TaskExecutionException>(() => _task.ExecuteVoid(Context));
             Assert.Equal("Requested MSBuild tools version 4.0 not found and there are no higher versions", ex.Message);
         }
 
         [Fact]
         public void CheckArgs()
         {
-            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment.Object);
+            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment);
             _task.WithArguments("aaa");
 
             Assert.Single(_task.GetArguments());
@@ -77,10 +77,10 @@ namespace FlubuCore.Tests.Tasks
             SetupMsBuildVersions(include40: false, include120: false);
             SetupRunProgramTask();
 
-            Tasks.Setup(x => x.RunProgramTask(It.IsAny<string>())).Returns(RunProgramTask.Object);
-            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment.Object);
+            Tasks.RunProgramTask(Arg.Any<string>()).Returns(RunProgramTask);
+            _task = new CompileSolutionTask("x.sln", "Release", _flubuEnviroment);
             _task.WithArguments("aaa");
-            _task.Execute(Context.Object);
+            _task.Execute(Context);
             Assert.Equal(4, _task.GetArguments().Count);
         }
 
@@ -93,20 +93,20 @@ namespace FlubuCore.Tests.Tasks
             if (include120)
                 msbuilds.Add(new Version("12.0"), "somewhere12.0");
 
-            _flubuEnviroment.Setup(x => x.ListAvailableMSBuildToolsVersions()).Returns(msbuilds);
+            _flubuEnviroment.ListAvailableMSBuildToolsVersions().Returns(msbuilds);
         }
 
         private void SetupRunProgramTask()
         {
-            Tasks.Setup(x => x.RunProgramTask(It.IsAny<string>())).Returns(RunProgramTask.Object);
-            RunProgramTask.Setup(x => x.WorkingFolder(".")).Returns(RunProgramTask.Object);
-            RunProgramTask.Setup(x => x.WithArguments(It.IsAny<string>(), false)).Returns(RunProgramTask.Object);
-            RunProgramTask.Setup(x => x.WithArguments(It.IsAny<string[]>())).Returns(RunProgramTask.Object);
-            RunProgramTask.Setup(x => x.WithArguments("/p:Configuration=Release", false))
-                .Returns(RunProgramTask.Object);
-            RunProgramTask.Setup(x => x.WithArguments("/p:Platform=Any CPU", false)).Returns(RunProgramTask.Object);
-            RunProgramTask.Setup(x => x.WithArguments("/clp:NoSummary", false)).Returns(RunProgramTask.Object);
-            RunProgramTask.Setup(x => x.WithArguments("/maxcpucount:3", false)).Returns(RunProgramTask.Object);
+            Tasks.RunProgramTask(Arg.Any<string>()).Returns(RunProgramTask);
+            RunProgramTask.WorkingFolder(".").Returns(RunProgramTask);
+            RunProgramTask.WithArguments(Arg.Any<string>(), false).Returns(RunProgramTask);
+            RunProgramTask.WithArguments(Arg.Any<string[]>()).Returns(RunProgramTask);
+            RunProgramTask.WithArguments("/p:Configuration=Release", false)
+                .Returns(RunProgramTask);
+            RunProgramTask.WithArguments("/p:Platform=Any CPU", false).Returns(RunProgramTask);
+            RunProgramTask.WithArguments("/clp:NoSummary", false).Returns(RunProgramTask);
+            RunProgramTask.WithArguments("/maxcpucount:3", false).Returns(RunProgramTask);
         }
     }
 }

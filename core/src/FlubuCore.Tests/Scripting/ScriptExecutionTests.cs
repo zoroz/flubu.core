@@ -11,35 +11,35 @@ using FlubuCore.Targeting;
 using FlubuCore.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Scripting
 {
     public class ScriptExecutionTests
     {
-        private readonly Mock<IFileWrapper> _fileLoader = new Mock<IFileWrapper>();
-        private readonly Mock<IDirectoryWrapper> _directory = new Mock<IDirectoryWrapper>();
-        private readonly Mock<IScriptAnalyzer> _analyzer = new Mock<IScriptAnalyzer>();
-        private readonly Mock<IBuildScriptLocator> _scriptLocator = new Mock<IBuildScriptLocator>();
-        private readonly Mock<ILogger<ScriptLoader>> _logger = new Mock<ILogger<ScriptLoader>>();
-        private readonly Mock<ILogger<FlubuSession>> _loggerTaskSession = new Mock<ILogger<FlubuSession>>();
-        private readonly Mock<IProjectFileAnalyzer> _projectFileAnalyzer = new Mock<IProjectFileAnalyzer>();
+        private readonly IFileWrapper _fileLoader = Substitute.For<IFileWrapper>();
+        private readonly IDirectoryWrapper _directory = Substitute.For<IDirectoryWrapper>();
+        private readonly IScriptAnalyzer _analyzer = Substitute.For<IScriptAnalyzer>();
+        private readonly IBuildScriptLocator _scriptLocator = Substitute.For<IBuildScriptLocator>();
+        private readonly ILogger<ScriptLoader> _logger = Substitute.For<ILogger<ScriptLoader>>();
+        private readonly ILogger<FlubuSession> _loggerTaskSession = Substitute.For<ILogger<FlubuSession>>();
+        private readonly IProjectFileAnalyzer _projectFileAnalyzer = Substitute.For<IProjectFileAnalyzer>();
 
-        private readonly Mock<INugetPackageResolver> _nugetPackageResolver = new Mock<INugetPackageResolver>();
+        private readonly INugetPackageResolver _nugetPackageResolver = Substitute.For<INugetPackageResolver>();
         private readonly ScriptLoader _loader;
 
         public ScriptExecutionTests()
         {
-            _projectFileAnalyzer.Setup(x => x.Analyze(It.IsAny<string>(), It.IsAny<bool>())).Returns(new ProjectFileAnalyzerResult
+            _projectFileAnalyzer.Analyze(Arg.Any<string>(), Arg.Any<bool>()).Returns(new ProjectFileAnalyzerResult
             {
                 ProjectFileFound = false
             });
 
             _nugetPackageResolver
-                .Setup(x => x.ResolveNugetPackagesFromDirectives(It.IsAny<List<NugetPackageReference>>(), It.IsAny<string>())).Returns(new List<AssemblyInfo>());
+                .ResolveNugetPackagesFromDirectives(Arg.Any<List<NugetPackageReference>>(), Arg.Any<string>()).Returns(new List<AssemblyInfo>());
 
-            _loader = new ScriptLoader(_fileLoader.Object, _directory.Object, _projectFileAnalyzer.Object, _analyzer.Object, _scriptLocator.Object, _nugetPackageResolver.Object, _logger.Object);
+            _loader = new ScriptLoader(_fileLoader, _directory, _projectFileAnalyzer, _analyzer, _scriptLocator, _nugetPackageResolver, _logger);
         }
 
         [Fact]
@@ -54,9 +54,9 @@ namespace FlubuCore.Tests.Scripting
             }
 
             CommandArguments args = new CommandArguments();
-            _scriptLocator.Setup(x => x.FindBuildScript(args)).Returns(scriptFileName);
+            _scriptLocator.FindBuildScript(args).Returns(scriptFileName);
 
-            _fileLoader.Setup(i => i.ReadAllLines(scriptFileName))
+            _fileLoader.ReadAllLines(scriptFileName)
                 .Returns(new List<string>
                 {
                     "using System;",
@@ -77,7 +77,7 @@ namespace FlubuCore.Tests.Scripting
                     "    }"
                 });
 
-            _analyzer.Setup(i => i.Analyze(It.IsAny<List<string>>()))
+            _analyzer.Analyze(Arg.Any<List<string>>())
                 .Returns(new ScriptAnalyzerResult() { ClassName = "MyBuildScript" });
 
             FlubuConfiguration configuration = new FlubuConfiguration();
@@ -90,7 +90,7 @@ namespace FlubuCore.Tests.Scripting
 
             var targetTree = new TargetTree(provider, new CommandArguments());
             t.Run(new FlubuSession(
-                _loggerTaskSession.Object,
+                _loggerTaskSession,
                 targetTree,
                 new CommandArguments(),
                 new ScriptServiceProvider(provider),
@@ -112,9 +112,9 @@ namespace FlubuCore.Tests.Scripting
             }
 
             CommandArguments args = new CommandArguments();
-            _scriptLocator.Setup(x => x.FindBuildScript(args)).Returns(scriptFileName);
+            _scriptLocator.FindBuildScript(args).Returns(scriptFileName);
 
-            _fileLoader.Setup(i => i.ReadAllLines(scriptFileName))
+            _fileLoader.ReadAllLines(scriptFileName)
                 .Returns(new List<string>
                 {
                     "using FlubuCore.Scripting;",
@@ -142,7 +142,7 @@ namespace FlubuCore.Tests.Scripting
                     "}",
                 });
 
-            _analyzer.Setup(i => i.Analyze(It.IsAny<List<string>>()))
+            _analyzer.Analyze(Arg.Any<List<string>>())
                 .Returns(new ScriptAnalyzerResult() { ClassName = "MyBuildScript" });
 
             IBuildScript t = await _loader.FindAndCreateBuildScriptInstanceAsync(args);
@@ -157,7 +157,7 @@ namespace FlubuCore.Tests.Scripting
             var targetTree = new TargetTree(provider, new CommandArguments());
 
             t.Run(new FlubuSession(
-                _loggerTaskSession.Object,
+                _loggerTaskSession,
                 targetTree,
                 new CommandArguments(),
                 new ScriptServiceProvider(provider),
@@ -179,8 +179,8 @@ namespace FlubuCore.Tests.Scripting
             }
 
             CommandArguments args = new CommandArguments();
-            _scriptLocator.Setup(x => x.FindBuildScript(args)).Returns(scriptFileName);
-            _fileLoader.Setup(i => i.ReadAllLines(scriptFileName))
+            _scriptLocator.FindBuildScript(args).Returns(scriptFileName);
+            _fileLoader.ReadAllLines(scriptFileName)
                 .Returns(new List<string>
                 {
                     "using System;",
@@ -204,7 +204,7 @@ namespace FlubuCore.Tests.Scripting
                     "}"
                 });
 
-            _analyzer.Setup(i => i.Analyze(It.IsAny<List<string>>()))
+            _analyzer.Analyze(Arg.Any<List<string>>())
                 .Returns(new ScriptAnalyzerResult() { ClassName = "MyBuildScript" });
             FlubuConfiguration configuration = new FlubuConfiguration();
             IBuildScript t = await _loader.FindAndCreateBuildScriptInstanceAsync(args);
@@ -215,7 +215,7 @@ namespace FlubuCore.Tests.Scripting
                 .BuildServiceProvider();
             var targetTree = new TargetTree(provider, new CommandArguments());
             t.Run(new FlubuSession(
-                _loggerTaskSession.Object,
+                _loggerTaskSession,
                 targetTree,
                 new CommandArguments(),
                 new ScriptServiceProvider(provider),

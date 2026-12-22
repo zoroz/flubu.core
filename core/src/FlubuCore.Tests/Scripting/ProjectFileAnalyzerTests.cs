@@ -4,7 +4,7 @@ using System.Text;
 using FlubuCore.IO.Wrappers;
 using FlubuCore.Scripting;
 using FlubuCore.Scripting.Analysis;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Scripting
@@ -13,12 +13,12 @@ namespace FlubuCore.Tests.Scripting
     {
         private IProjectFileAnalyzer _analyzer;
 
-        private Mock<IBuildScriptLocator> _buildScriptLocator;
+        private IBuildScriptLocator _buildScriptLocator;
 
         public ProjectFileAnalyzerTests()
         {
-            _buildScriptLocator = new Mock<IBuildScriptLocator>();
-            _analyzer = new ProjectFileAnalyzer(new FileWrapper(), _buildScriptLocator.Object);
+            _buildScriptLocator = Substitute.For<IBuildScriptLocator>();
+            _analyzer = new ProjectFileAnalyzer(new FileWrapper(), _buildScriptLocator);
         }
 
         [Fact]

@@ -3,7 +3,7 @@ using FlubuCore.Commanding;
 using FlubuCore.IO.Wrappers;
 using FlubuCore.Scripting;
 using McMaster.Extensions.CommandLineUtils;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Commanding
@@ -12,23 +12,23 @@ namespace FlubuCore.Tests.Commanding
     {
         private readonly FlubuCommandParser _parser;
 
-        private readonly Mock<IFlubuConfigurationProvider> _flubuConfigurationProvider;
+        private readonly IFlubuConfigurationProvider _flubuConfigurationProvider;
 
-        private readonly Mock<IFileWrapper> _file;
+        private readonly IFileWrapper _file;
 
-        private readonly Mock<IBuildScriptLocator> _buildScriptLocator;
+        private readonly IBuildScriptLocator _buildScriptLocator;
 
         public CommandParserTests()
         {
-            _file = new Mock<IFileWrapper>();
-            _buildScriptLocator = new Mock<IBuildScriptLocator>();
-            _flubuConfigurationProvider = new Mock<IFlubuConfigurationProvider>();
+            _file = Substitute.For<IFileWrapper>();
+            _buildScriptLocator = Substitute.For<IBuildScriptLocator>();
+            _flubuConfigurationProvider = Substitute.For<IFlubuConfigurationProvider>();
 
             var cmdApp = new CommandLineApplication()
             {
                 UnrecognizedArgumentHandling = UnrecognizedArgumentHandling.CollectAndContinue
             };
-            _parser = new FlubuCommandParser(cmdApp, _flubuConfigurationProvider.Object, _buildScriptLocator.Object, _file.Object);
+            _parser = new FlubuCommandParser(cmdApp, _flubuConfigurationProvider, _buildScriptLocator, _file);
         }
 
         [Theory]
@@ -122,7 +122,7 @@ namespace FlubuCore.Tests.Commanding
         [Fact]
         public void ParseScriptArgumentsWithConfigurutarionOptions()
         {
-            _flubuConfigurationProvider.Setup(x => x.GetConfiguration("flubusettings.json")).Returns(new Dictionary<string, string>() { { "option1", "value1" }, { "option2", "value2" }, { "option3", "value3" } });
+            _flubuConfigurationProvider.GetConfiguration("flubusettings.json").Returns(new Dictionary<string, string>() { { "option1", "value1" }, { "option2", "value2" }, { "option3", "value3" } });
             var res = _parser.Parse(new[] { "test", "-s", "b.cs", "--option3=valueFromCommandLine" });
             Assert.Equal(3, res.ScriptArguments.Count);
             Assert.Equal("value1", res.ScriptArguments["option1"]);

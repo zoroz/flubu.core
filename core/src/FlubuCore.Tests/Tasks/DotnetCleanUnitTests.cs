@@ -1,6 +1,6 @@
 ﻿using FlubuCore.Context;
 using FlubuCore.Tasks.NetCore;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Tasks
@@ -13,9 +13,9 @@ namespace FlubuCore.Tests.Tasks
         {
             _task = new DotnetCleanTask();
             _task.Executable("dotnet");
-            Tasks.Setup(x => x.RunProgramTask("dotnet")).Returns(RunProgramTask.Object);
-            Properties.Setup(x => x.Get<string>(DotNetBuildProps.BuildDir, null, It.IsAny<string>())).Returns("build");
-            Properties.Setup(x => x.Get<string>(DotNetBuildProps.OutputDir, null, It.IsAny<string>())).Returns("output");
+            Tasks.RunProgramTask("dotnet").Returns(RunProgramTask);
+            Properties.Get<string>(DotNetBuildProps.BuildDir, Arg.Is<string>(x => x == null), Arg.Any<string>()).Returns("build");
+            Properties.Get<string>(DotNetBuildProps.OutputDir, Arg.Is<string>(x => x == null), Arg.Any<string>()).Returns("output");
         }
 
         [Fact]
@@ -23,7 +23,7 @@ namespace FlubuCore.Tests.Tasks
         {
             _task.Project("project");
             _task.Configuration("Release");
-            _task.ExecuteVoid(Context.Object);
+            _task.ExecuteVoid(Context);
             Assert.Equal(3, _task.GetArguments().Count);
             Assert.Equal("project", _task.GetArguments()[0]);
             Assert.Equal("--configuration", _task.GetArguments()[1]);
@@ -35,7 +35,7 @@ namespace FlubuCore.Tests.Tasks
         {
             _task.WithArguments("project");
             _task.WithArguments("--configuration", "Release");
-            _task.ExecuteVoid(Context.Object);
+            _task.ExecuteVoid(Context);
             Assert.Equal("project", _task.GetArguments()[0]);
             Assert.Equal("--configuration", _task.GetArguments()[1]);
             Assert.Equal("Release", _task.GetArguments()[2]);
@@ -44,9 +44,9 @@ namespace FlubuCore.Tests.Tasks
         [Fact]
         public void ConfigurationAndProjectFromBuildPropertiesTest()
         {
-            Properties.Setup(x => x.Get<string>(BuildProps.SolutionFileName, null, It.IsAny<string>())).Returns("project2");
-            Properties.Setup(x => x.Get<string>(BuildProps.BuildConfiguration, null, It.IsAny<string>())).Returns("Release");
-            _task.ExecuteVoid(Context.Object);
+            Properties.Get<string>(BuildProps.SolutionFileName, Arg.Is<string>(x => x == null), Arg.Any<string>()).Returns("project2");
+            Properties.Get<string>(BuildProps.BuildConfiguration, Arg.Is<string>(x => x == null), Arg.Any<string>()).Returns("Release");
+            _task.ExecuteVoid(Context);
             Assert.Equal("project2", _task.GetArguments()[0]);
             Assert.Equal("--configuration", _task.GetArguments()[1]);
             Assert.Equal("Release", _task.GetArguments()[2]);
@@ -57,7 +57,7 @@ namespace FlubuCore.Tests.Tasks
         {
             _task.WithArguments("-c", "release", "somearg", "-sf");
             _task.Project("project");
-            _task.ExecuteVoid(Context.Object);
+            _task.ExecuteVoid(Context);
             Assert.Equal("project", _task.GetArguments()[0]);
         }
     }

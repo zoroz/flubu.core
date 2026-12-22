@@ -7,7 +7,7 @@ using FlubuCore.Scripting.Analysis.Processors;
 using FlubuCore.Scripting.Attributes;
 using FlubuCore.Scripting.Attributes.Config;
 using Microsoft.Extensions.Logging;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Scripting
@@ -16,27 +16,27 @@ namespace FlubuCore.Tests.Scripting
     {
         private readonly IScriptAnalyzer _analyzer;
 
-        private Mock<IFileWrapper> _fileWrapper;
+        private IFileWrapper _fileWrapper;
 
-        private Mock<IPathWrapper> _pathWrapper;
+        private IPathWrapper _pathWrapper;
 
-        private Mock<IDirectoryWrapper> _directory;
+        private IDirectoryWrapper _directory;
 
         public ScriptAnalyserTests()
         {
-            _fileWrapper = new Mock<IFileWrapper>();
+            _fileWrapper = Substitute.For<IFileWrapper>();
 
-            _pathWrapper = new Mock<IPathWrapper>();
+            _pathWrapper = Substitute.For<IPathWrapper>();
 
-            _directory = new Mock<IDirectoryWrapper>();
+            _directory = Substitute.For<IDirectoryWrapper>();
 
             List<IScriptProcessor> processors = new List<IScriptProcessor>()
             {
-                new ClassDirectiveProcessor(_fileWrapper.Object, _pathWrapper.Object),
-                new AssemblyDirectiveProcessor(_fileWrapper.Object, _pathWrapper.Object, new Mock<ILogger<AssemblyDirectiveProcessor>>().Object),
+                new ClassDirectiveProcessor(_fileWrapper, _pathWrapper),
+                new AssemblyDirectiveProcessor(_fileWrapper, _pathWrapper, Substitute.For<ILogger<AssemblyDirectiveProcessor>>()),
                 new NamespaceProcessor(),
                 new CsDirectiveProcessor(),
-                new NugetPackageDirectirveProcessor(new Mock<ILogger<NugetPackageDirectirveProcessor>>().Object)
+                new NugetPackageDirectirveProcessor(Substitute.For<ILogger<NugetPackageDirectirveProcessor>>())
             };
 
             _analyzer = new ScriptAnalyzer(processors);
@@ -54,7 +54,7 @@ namespace FlubuCore.Tests.Scripting
         [InlineData("protected class _LameScript123 \r\n{\r\n}", "_LameScript123", false)]
         public void GetClassNameFromBuildScriptCodeTest(string code, string expectedClassName, bool isPartial)
         {
-            ClassDirectiveProcessor pr = new ClassDirectiveProcessor(_fileWrapper.Object, _pathWrapper.Object);
+            ClassDirectiveProcessor pr = new ClassDirectiveProcessor(_fileWrapper, _pathWrapper);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             pr.Process(res, code, 1);
             Assert.Equal(expectedClassName, res.ClassName);
@@ -86,7 +86,7 @@ namespace FlubuCore.Tests.Scripting
         [InlineData("public class BuildScript : DefaultBuildScript   ", "DefaultBuildScript")]
         public void GetBaseClass_DefaultBuildScript(string code, string expectedBaseClass)
         {
-            ClassDirectiveProcessor pr = new ClassDirectiveProcessor(_fileWrapper.Object, _pathWrapper.Object);
+            ClassDirectiveProcessor pr = new ClassDirectiveProcessor(_fileWrapper, _pathWrapper);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             pr.Process(res, code, 1);
             Assert.Equal(expectedBaseClass, res.BaseClassName);
@@ -97,10 +97,10 @@ namespace FlubuCore.Tests.Scripting
         public void GetBaseClass_NotDefaultBuildScript()
         {
             string code = "public class BuildScript : AwesomeBuildScript";
-            ClassDirectiveProcessor pr = new ClassDirectiveProcessor(_fileWrapper.Object, _pathWrapper.Object);
+            ClassDirectiveProcessor pr = new ClassDirectiveProcessor(_fileWrapper, _pathWrapper);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
-            _fileWrapper.Setup(x => x.Exists("AwesomeBuildScript.cs")).Returns(true);
-            _pathWrapper.Setup(x => x.GetFullPath("AwesomeBuildScript.cs")).Returns("/AwesomeBuildScript.cs");
+            _fileWrapper.Exists("AwesomeBuildScript.cs").Returns(true);
+            _pathWrapper.GetFullPath("AwesomeBuildScript.cs").Returns("/AwesomeBuildScript.cs");
             pr.Process(res, code, 1);
             Assert.Equal("AwesomeBuildScript", res.BaseClassName);
             Assert.Single(res.CsFiles);
@@ -113,9 +113,9 @@ namespace FlubuCore.Tests.Scripting
         [Trait("Category", "OnlyWindows")]
         public void ParseDll(string line, string expected)
         {
-            AssemblyDirectiveProcessor pr = new AssemblyDirectiveProcessor(_fileWrapper.Object, _pathWrapper.Object, new Mock<ILogger<AssemblyDirectiveProcessor>>().Object);
-            _pathWrapper.Setup(x => x.GetExtension(expected)).Returns(".dll");
-            _fileWrapper.Setup(x => x.Exists(expected)).Returns(true);
+            AssemblyDirectiveProcessor pr = new AssemblyDirectiveProcessor(_fileWrapper, _pathWrapper, Substitute.For<ILogger<AssemblyDirectiveProcessor>>());
+            _pathWrapper.GetExtension(expected).Returns(".dll");
+            _fileWrapper.Exists(expected).Returns(true);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             pr.Process(res, line, 1);
             Assert.Equal(expected, res.AssemblyReferences.First().FullPath);
@@ -126,7 +126,7 @@ namespace FlubuCore.Tests.Scripting
         [InlineData("//#nuget RockStar, 2.0.0  \r\n", "RockStar", "2.0.0")]
         public void NugetReference(string line, string expectedId, string expectedVersion)
         {
-            NugetPackageDirectirveProcessor pr = new NugetPackageDirectirveProcessor(new Mock<ILogger<NugetPackageDirectirveProcessor>>().Object);
+            NugetPackageDirectirveProcessor pr = new NugetPackageDirectirveProcessor(Substitute.For<ILogger<NugetPackageDirectirveProcessor>>());
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             pr.Process(res, line, 1);
             Assert.Equal(expectedId, res.NugetPackageReferences.First().Id);
@@ -160,7 +160,7 @@ namespace FlubuCore.Tests.Scripting
         [InlineData("[DisableColoredLogging]", ScriptConfigAttributes.DisableColoredLogging)]
         public void ScriptConfigAttributesTests(string line, ScriptConfigAttributes? expected)
         {
-            AttributesProcessor pr = new AttributesProcessor(_fileWrapper.Object, _pathWrapper.Object, _directory.Object);
+            AttributesProcessor pr = new AttributesProcessor(_fileWrapper, _pathWrapper, _directory);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             pr.Process(res, line, 1);
             if (expected.HasValue)
@@ -182,10 +182,10 @@ namespace FlubuCore.Tests.Scripting
         [Trait("Category", "OnlyWindows")]
         public void AssemblyAttribute_Succesfull(string line)
         {
-            AttributesProcessor pr = new AttributesProcessor(_fileWrapper.Object, _pathWrapper.Object, _directory.Object);
+            AttributesProcessor pr = new AttributesProcessor(_fileWrapper, _pathWrapper, _directory);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
-            _pathWrapper.Setup(x => x.GetExtension("c:\\hello.dll")).Returns(".dll");
-            _fileWrapper.Setup(x => x.Exists("c:\\hello.dll")).Returns(true);
+            _pathWrapper.GetExtension("c:\\hello.dll").Returns(".dll");
+            _fileWrapper.Exists("c:\\hello.dll").Returns(true);
             pr.Process(res, line, 1);
             Assert.Equal("c:\\hello.dll", res.AssemblyReferences.First().FullPath);
         }
@@ -195,27 +195,29 @@ namespace FlubuCore.Tests.Scripting
         [Trait("Category", "OnlyWindows")]
         public void AssemblyFromDirectoryAttribute_Succesfull(string line)
         {
-            AttributesProcessor pr = new AttributesProcessor(_fileWrapper.Object, _pathWrapper.Object, _directory.Object);
+            AttributesProcessor pr = new AttributesProcessor(_fileWrapper, _pathWrapper, _directory);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             _directory
-                .Setup(x => x.GetFiles("c:\\hello", "*.dll", SearchOption.TopDirectoryOnly))
+                .GetFiles("c:\\hello", "*.dll", SearchOption.TopDirectoryOnly)
                 .Returns(new string[]
                 {
                     "c:\\hello\\test.dll",
                     "c:\\hello\\test2.dll",
                 });
 
-            _pathWrapper.Setup(x => x.GetExtension("c:\\hello\\test.dll")).Returns(".dll");
-            _pathWrapper.Setup(x => x.GetExtension("c:\\hello\\test2.dll")).Returns(".dll");
-            _fileWrapper.Setup(x => x.Exists("c:\\hello\\test.dll")).Returns(true);
-            _fileWrapper.Setup(x => x.Exists("c:\\hello\\test2.dll")).Returns(true);
+            _pathWrapper.GetExtension("c:\\hello\\test.dll").Returns(".dll");
+            _pathWrapper.GetExtension("c:\\hello\\test2.dll").Returns(".dll");
+            _fileWrapper.Exists("c:\\hello\\test.dll").Returns(true);
+            _fileWrapper.Exists("c:\\hello\\test2.dll").Returns(true);
             pr.Process(res, line, 1);
             Assert.Equal("c:\\hello\\test.dll", res.AssemblyReferences.First().FullPath);
             Assert.Equal("c:\\hello\\test2.dll", res.AssemblyReferences[1].FullPath);
 
-            _fileWrapper.VerifyAll();
-            _pathWrapper.VerifyAll();
-            _directory.VerifyAll();
+            _directory.Received().GetFiles("c:\\hello", "*.dll", SearchOption.TopDirectoryOnly);
+            _pathWrapper.Received().GetExtension("c:\\hello\\test.dll");
+            _pathWrapper.Received().GetExtension("c:\\hello\\test2.dll");
+            _fileWrapper.Received().Exists("c:\\hello\\test.dll");
+            _fileWrapper.Received().Exists("c:\\hello\\test2.dll");
         }
 
         [Theory]
@@ -223,7 +225,7 @@ namespace FlubuCore.Tests.Scripting
         [Trait("Category", "OnlyWindows")]
         public void IncludeAttribute_Succesfull(string line)
         {
-            AttributesProcessor pr = new AttributesProcessor(_fileWrapper.Object, _pathWrapper.Object, _directory.Object);
+            AttributesProcessor pr = new AttributesProcessor(_fileWrapper, _pathWrapper, _directory);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             pr.Process(res, line, 1);
             Assert.Contains("\\Test.cs", res.CsFiles[0]);
@@ -247,7 +249,7 @@ namespace FlubuCore.Tests.Scripting
         [Trait("Category", "OnlyWindows")]
         public void IncludeFromDirectoryAttribute_Succesfull(string line, bool expectedIncludeSubDir)
         {
-            AttributesProcessor pr = new AttributesProcessor(_fileWrapper.Object, _pathWrapper.Object, _directory.Object);
+            AttributesProcessor pr = new AttributesProcessor(_fileWrapper, _pathWrapper, _directory);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             pr.Process(res, line, 1);
             Assert.Contains("\\Test", res.CsDirectories[0].Item1.path);
@@ -262,7 +264,7 @@ namespace FlubuCore.Tests.Scripting
         [InlineData(@"[NugetPackage($""FlubuCore"",""2.7.0"")]")]
         public void NugetPackageAttribute_Succesfull(string line)
         {
-            AttributesProcessor pr = new AttributesProcessor(_fileWrapper.Object, _pathWrapper.Object, _directory.Object);
+            AttributesProcessor pr = new AttributesProcessor(_fileWrapper, _pathWrapper, _directory);
             ScriptAnalyzerResult res = new ScriptAnalyzerResult();
             pr.Process(res, line, 1);
             Assert.Equal("FlubuCore", res.NugetPackageReferences.First().Id);
@@ -282,8 +284,8 @@ namespace FlubuCore.Tests.Scripting
                 "public class MyScript"
             };
 
-            _pathWrapper.Setup(x => x.GetExtension(It.IsAny<string>())).Returns(".dll");
-            _fileWrapper.Setup(x => x.Exists(It.IsAny<string>())).Returns(true);
+            _pathWrapper.GetExtension(Arg.Any<string>()).Returns(".dll");
+            _fileWrapper.Exists(Arg.Any<string>()).Returns(true);
 
             var res = _analyzer.Analyze(lines);
 

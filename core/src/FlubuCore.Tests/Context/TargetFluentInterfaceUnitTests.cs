@@ -3,7 +3,7 @@ using FlubuCore.Context.FluentInterface;
 using FlubuCore.Context.FluentInterface.Interfaces;
 using FlubuCore.Infrastructure;
 using FlubuCore.Targeting;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Context
@@ -11,18 +11,18 @@ namespace FlubuCore.Tests.Context
     public class TargetFluentInterfaceTests
     {
         private readonly TargetFluentInterface _fluent;
-        private readonly Mock<ITaskContextInternal> _context;
-        private readonly Mock<ITargetInternal> _target;
+        private readonly ITaskContextInternal _context;
+        private readonly ITargetInternal _target;
 
         public TargetFluentInterfaceTests()
         {
-            _context = new Mock<ITaskContextInternal>();
-            _target = new Mock<ITargetInternal>();
+            _context = Substitute.For<ITaskContextInternal>();
+            _target = Substitute.For<ITargetInternal>();
 
             _fluent = new TargetFluentInterface();
 
-            _fluent.Target = _target.Object;
-            _fluent.Context = _context.Object;
+            _fluent.Target = _target;
+            _fluent.Context = _context;
             _fluent.CoreTaskFluent = new CoreTaskFluentInterface(new LinuxTaskFluentInterface(), new ToolsFluentInterface());
             _fluent.TaskFluent = new TaskFluentInterface(new GitFluentInterface(), new DockerFluentInterface(), new HttpClientFactory());
         }
@@ -33,16 +33,16 @@ namespace FlubuCore.Tests.Context
             ITarget t = _fluent.DependsOn("target1");
             Assert.NotNull(t);
 
-            _target.Verify(i => i.DependsOn("target1"), Times.Once);
+            _target.Received(1).DependsOn("target1");
         }
 
         [Fact]
         public void DependsOnTargetTest()
         {
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            ITarget t = _fluent.DependsOn(target1.Object);
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            ITarget t = _fluent.DependsOn(target1);
             Assert.NotNull(t);
-            _target.Verify(i => i.DependsOn(target1.Object), Times.Once);
+            _target.Received(1).DependsOn(target1);
         }
     }
 }

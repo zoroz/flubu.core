@@ -7,7 +7,7 @@ using FlubuCore.Targeting;
 using FlubuCore.Tasks;
 using FlubuCore.Tasks.NetCore;
 using FlubuCore.Tasks.Solution;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Context
@@ -16,15 +16,15 @@ namespace FlubuCore.Tests.Context
     {
         private readonly TargetFluentInterface _fluent;
         private readonly TaskContextInternal _context;
-        private readonly Mock<ITaskFactory> _taskFactory;
+        private readonly ITaskFactory _taskFactory;
         private readonly Target _target;
         private readonly TargetTree _targetTree;
 
         public TargetFluentInterfaceIntegrationTestsWithTarget()
         {
-            _taskFactory = new Mock<ITaskFactory>();
+            _taskFactory = Substitute.For<ITaskFactory>();
             _targetTree = new TargetTree(null, null);
-            _context = new TaskContextInternal(null, null, null, _targetTree, null, _taskFactory.Object,
+            _context = new TaskContextInternal(null, null, null, _targetTree, null, _taskFactory,
                 null);
             _target = new Target(new TargetTree(null, null), "TestTarget", null);
 
@@ -45,11 +45,11 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddDependencyConditionNotMeet()
         {
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
-            Mock<ITargetInternal> target2 = new Mock<ITargetInternal>();
-            target2.Setup(x => x.TargetName).Returns("dep2");
-            ITarget t = _fluent.DependsOn(target1.Object, target2.Object).When(c => false);
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
+            ITargetInternal target2 = Substitute.For<ITargetInternal>();
+            target2.TargetName.Returns("dep2");
+            ITarget t = _fluent.DependsOn(target1, target2).When(c => false);
             Assert.NotNull(t);
             Assert.Equal(2, _target.Dependencies.Count);
             Assert.True(_target.Dependencies["dep2"].Skipped == true);
@@ -58,11 +58,11 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddDependencConditionMeet()
         {
-            Mock<ITargetInternal> target2 = new Mock<ITargetInternal>();
-            target2.Setup(x => x.TargetName).Returns("dep2");
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
-            ITarget t = _fluent.DependsOn(target1.Object, target2.Object).When(c => true);
+            ITargetInternal target2 = Substitute.For<ITargetInternal>();
+            target2.TargetName.Returns("dep2");
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
+            ITarget t = _fluent.DependsOn(target1, target2).When(c => true);
             Assert.NotNull(t);
             Assert.Equal(2, _target.Dependencies.Count);
         }
@@ -70,11 +70,11 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_Add2DependenyConditionNotMeet()
         {
-            Mock<ITargetInternal> target2 = new Mock<ITargetInternal>();
-            target2.Setup(x => x.TargetName).Returns("dep2");
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
-            ITarget t = _fluent.DependsOn(target1.Object).DependsOn(target2.Object).When(c => false);
+            ITargetInternal target2 = Substitute.For<ITargetInternal>();
+            target2.TargetName.Returns("dep2");
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
+            ITarget t = _fluent.DependsOn(target1).DependsOn(target2).When(c => false);
             Assert.NotNull(t);
             Assert.True(_target.Dependencies.ContainsKey("dep"));
             Assert.True(_target.Dependencies.ContainsKey("dep2"));
@@ -84,9 +84,9 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddDependencyConditionNull()
         {
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
-            ITarget t = _fluent.DependsOn(target1.Object).When(null);
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
+            ITarget t = _fluent.DependsOn(target1).When(null);
             Assert.NotNull(t);
             Assert.Single(_target.Dependencies);
         }
@@ -94,10 +94,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddTaskConditionNotMet()
         {
-            _taskFactory.Setup(x => x.Create<CleanOutputTask>()).Returns(new CleanOutputTask());
-            _taskFactory.Setup(x => x.Create<CompileSolutionTask>()).Returns(new CompileSolutionTask(null));
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<CleanOutputTask>().Returns(new CleanOutputTask());
+            _taskFactory.Create<CompileSolutionTask>().Returns(new CompileSolutionTask(null));
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
             ITarget t = _fluent.AddTask(x => x.CompileSolutionTask()).AddTask(x => x.CleanOutputTask())
                 .When(c => false);
             Assert.NotNull(t);
@@ -108,10 +108,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddTaskConditionMet()
         {
-            _taskFactory.Setup(x => x.Create<CleanOutputTask>()).Returns(new CleanOutputTask());
-            _taskFactory.Setup(x => x.Create<CompileSolutionTask>()).Returns(new CompileSolutionTask(null));
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<CleanOutputTask>().Returns(new CleanOutputTask());
+            _taskFactory.Create<CompileSolutionTask>().Returns(new CompileSolutionTask(null));
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
             ITarget t = _fluent.AddTask(x => x.CompileSolutionTask()).AddTask(x => x.CleanOutputTask())
                 .When(c => true);
             Assert.NotNull(t);
@@ -123,10 +123,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddTaskAsyncConditionNotMet()
         {
-            _taskFactory.Setup(x => x.Create<CleanOutputTask>()).Returns(new CleanOutputTask());
-            _taskFactory.Setup(x => x.Create<CompileSolutionTask>()).Returns(new CompileSolutionTask(null));
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<CleanOutputTask>().Returns(new CleanOutputTask());
+            _taskFactory.Create<CompileSolutionTask>().Returns(new CompileSolutionTask(null));
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
             ITarget t = _fluent.AddTaskAsync(x => x.CompileSolutionTask()).AddTaskAsync(x => x.CleanOutputTask())
                 .When(c => false);
             Assert.NotNull(t);
@@ -137,10 +137,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddTaskAsyncConditionMet()
         {
-            _taskFactory.Setup(x => x.Create<CleanOutputTask>()).Returns(new CleanOutputTask());
-            _taskFactory.Setup(x => x.Create<CompileSolutionTask>()).Returns(new CompileSolutionTask(null));
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<CleanOutputTask>().Returns(new CleanOutputTask());
+            _taskFactory.Create<CompileSolutionTask>().Returns(new CompileSolutionTask(null));
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
             ITarget t = _fluent.AddTaskAsync(x => x.CompileSolutionTask()).AddTaskAsync(x => x.CleanOutputTask())
                 .When(c => true);
             Assert.NotNull(t);
@@ -152,10 +152,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddCoreTaskConditionNotMet()
         {
-            _taskFactory.Setup(x => x.Create<DotnetBuildTask>()).Returns(new DotnetBuildTask());
-            _taskFactory.Setup(x => x.Create<DotnetCleanTask>()).Returns(new DotnetCleanTask());
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<DotnetBuildTask>().Returns(new DotnetBuildTask());
+            _taskFactory.Create<DotnetCleanTask>().Returns(new DotnetCleanTask());
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
             ITarget t = _fluent.AddCoreTask(x => x.Build()).AddCoreTask(x => x.Clean())
                 .When(c => false);
             Assert.NotNull(t);
@@ -166,10 +166,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddCoreTaskConditionMet()
         {
-            _taskFactory.Setup(x => x.Create<DotnetBuildTask>()).Returns(new DotnetBuildTask());
-            _taskFactory.Setup(x => x.Create<DotnetCleanTask>()).Returns(new DotnetCleanTask());
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<DotnetBuildTask>().Returns(new DotnetBuildTask());
+            _taskFactory.Create<DotnetCleanTask>().Returns(new DotnetCleanTask());
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
             ITarget t = _fluent.AddCoreTask(x => x.Build()).AddCoreTask(x => x.Clean()).When(c => true);
             Assert.NotNull(t);
             Assert.Equal(2, _target.TasksGroups.Count);
@@ -180,10 +180,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddCoreTaskAsyncConditionNotMet()
         {
-            _taskFactory.Setup(x => x.Create<DotnetBuildTask>()).Returns(new DotnetBuildTask());
-            _taskFactory.Setup(x => x.Create<DotnetCleanTask>()).Returns(new DotnetCleanTask());
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<DotnetBuildTask>().Returns(new DotnetBuildTask());
+            _taskFactory.Create<DotnetCleanTask>().Returns(new DotnetCleanTask());
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
             ITarget t = _fluent.AddCoreTaskAsync(x => x.Build()).AddCoreTaskAsync(x => x.Clean())
                 .When(c => false);
             Assert.NotNull(t);
@@ -194,10 +194,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void When_AddCoreTaskAsyncConditionMet()
         {
-            _taskFactory.Setup(x => x.Create<DotnetBuildTask>()).Returns(new DotnetBuildTask());
-            _taskFactory.Setup(x => x.Create<DotnetCleanTask>()).Returns(new DotnetCleanTask());
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<DotnetBuildTask>().Returns(new DotnetBuildTask());
+            _taskFactory.Create<DotnetCleanTask>().Returns(new DotnetCleanTask());
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
             ITarget t = _fluent.AddCoreTaskAsync(x => x.Build()).AddCoreTaskAsync(x => x.Clean()).When(c => true);
             Assert.NotNull(t);
             Assert.Equal(2, _target.TasksGroups.Count);
@@ -208,10 +208,10 @@ namespace FlubuCore.Tests.Context
         [Fact]
         public void ForEach_AddTask()
         {
-            _taskFactory.Setup(x => x.Create<DotnetBuildTask>()).Returns(new DotnetBuildTask());
-            _taskFactory.Setup(x => x.Create<DotnetCleanTask>()).Returns(new DotnetCleanTask());
-            Mock<ITargetInternal> target1 = new Mock<ITargetInternal>();
-            target1.Setup(x => x.TargetName).Returns("dep");
+            _taskFactory.Create<DotnetBuildTask>().Returns(new DotnetBuildTask());
+            _taskFactory.Create<DotnetCleanTask>().Returns(new DotnetCleanTask());
+            ITargetInternal target1 = Substitute.For<ITargetInternal>();
+            target1.TargetName.Returns("dep");
 
             List<string> items = new List<string>() { "1", "2", "3", "4" };
             ITarget t = _fluent.ForEach(items, (s, target) =>

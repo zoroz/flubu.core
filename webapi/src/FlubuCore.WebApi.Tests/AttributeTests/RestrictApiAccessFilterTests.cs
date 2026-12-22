@@ -14,7 +14,7 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
-using Moq;
+using NSubstitute;
 using NuGet.Packaging;
 using Xunit;
 
@@ -28,7 +28,7 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
 
         private IOptions<WebApiSettings> _settingOptions;
 
-        private Mock<ITimeProvider> _timeProvider;
+        private ITimeProvider _timeProvider;
 
         private ActionExecutingContext _context;
 
@@ -36,14 +36,14 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
 
         public RestrictApiAccessFilterTests()
         {
-            _timeProvider = new Mock<ITimeProvider>();
+            _timeProvider = Substitute.For<ITimeProvider>();
             _webApiSettings = new WebApiSettings();
             _settingOptions = new OptionsWrapper<WebApiSettings>(_webApiSettings);
             _context = new ActionExecutingContext(
                 new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor()),
                 new List<IFilterMetadata>(), new ConcurrentDictionary<string, object>(),
                 new ScriptsController(null, null, null, null, _settingOptions, null));
-            _filter = new RestrictApiAccessFilter(_settingOptions, _timeProvider.Object);
+            _filter = new RestrictApiAccessFilter(_settingOptions, _timeProvider);
         }
 
         [Fact]
@@ -105,7 +105,7 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
                 }
             };
 
-            _timeProvider.Setup(x => x.Now).Returns(new DateTime(2000, 1, 1, hour, min, sec, 0));
+            _timeProvider.Now.Returns(new DateTime(2000, 1, 1, hour, min, sec, 0));
             _filter.OnActionExecuting(_context);
         }
 
@@ -130,7 +130,7 @@ namespace FlubuCore.WebApi.Tests.AttributeTests
                 }
             };
 
-            _timeProvider.Setup(x => x.Now).Returns(new DateTime(2000, 1, 1, hour, min, sec, 0));
+            _timeProvider.Now.Returns(new DateTime(2000, 1, 1, hour, min, sec, 0));
 
             var exception = Assert.Throws<HttpError>(() => _filter.OnActionExecuting(_context));
             Assert.Equal(HttpStatusCode.Forbidden, exception.StatusCode);

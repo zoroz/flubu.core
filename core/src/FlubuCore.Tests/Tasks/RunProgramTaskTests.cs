@@ -6,7 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using FlubuCore.Tasks.Process;
 using Microsoft.DotNet.Cli.Utils;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Tasks
@@ -15,8 +15,8 @@ namespace FlubuCore.Tests.Tasks
     public class RunProgramTaskTests : FlubuTestBase
     {
         private readonly FlubuTestFixture _fixture;
-        private readonly Mock<ICommandFactory> _commandFactory = new Mock<ICommandFactory>();
-        private readonly Mock<ICommand> _command = new Mock<ICommand>();
+        private readonly ICommandFactory _commandFactory = Substitute.For<ICommandFactory>();
+        private readonly ICommand _command = Substitute.For<ICommand>();
 
         public RunProgramTaskTests(FlubuTestFixture fixture)
             : base(fixture.LoggerFactory)
@@ -30,16 +30,16 @@ namespace FlubuCore.Tests.Tasks
             var fileName = GetOsPlatform() == OSPlatform.Windows ? "C:\\Program Files\\dotnet\\dotnet.exe" : "/usr/bin/dotnet";
             string currentFolder = Directory.GetCurrentDirectory();
             var path = Path.GetFullPath(fileName);
-            _commandFactory.Setup(i => i.Create(path, new List<string> { "--version" }, null, "Debug")).Returns(_command.Object);
+            _commandFactory.Create(path, Arg.Is<IEnumerable<string>>(x => x.SequenceEqual(new[] { "--version" })), null, "Debug").Returns(_command);
 
-            _command.Setup(i => i.CaptureStdErr()).Returns(_command.Object);
-            _command.Setup(i => i.CaptureStdOut()).Returns(_command.Object);
-            _command.Setup(i => i.WorkingDirectory(currentFolder)).Returns(_command.Object);
-            _command.Setup(i => i.OnErrorLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.OnOutputLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.Execute()).Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
+            _command.CaptureStdErr().Returns(_command);
+            _command.CaptureStdOut().Returns(_command);
+            _command.WorkingDirectory(currentFolder).Returns(_command);
+            _command.OnErrorLine(Arg.Any<Action<string>>()).Returns(_command);
+            _command.OnOutputLine(Arg.Any<Action<string>>()).Returns(_command);
+            _command.Execute().Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
 
-            RunProgramTask task = new RunProgramTask(_commandFactory.Object, fileName);
+            RunProgramTask task = new RunProgramTask(_commandFactory, fileName);
 
             int res = task
                 .WithArguments("--version")
@@ -53,16 +53,16 @@ namespace FlubuCore.Tests.Tasks
         {
             string currentFolder = Directory.GetCurrentDirectory();
 
-            _commandFactory.Setup(i => i.Create("git", new List<string> { "--version" }, null, "Debug")).Returns(_command.Object);
+            _commandFactory.Create("git", Arg.Is<IEnumerable<string>>(x => x.SequenceEqual(new[] { "--version" })), null, "Debug").Returns(_command);
 
-            _command.Setup(i => i.CaptureStdErr()).Returns(_command.Object);
-            _command.Setup(i => i.CaptureStdOut()).Returns(_command.Object);
-            _command.Setup(i => i.WorkingDirectory(currentFolder)).Returns(_command.Object);
-            _command.Setup(i => i.OnErrorLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.OnOutputLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.Execute()).Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
+            _command.CaptureStdErr().Returns(_command);
+            _command.CaptureStdOut().Returns(_command);
+            _command.WorkingDirectory(currentFolder).Returns(_command);
+            _command.OnErrorLine(Arg.Any<Action<string>>()).Returns(_command);
+            _command.OnOutputLine(Arg.Any<Action<string>>()).Returns(_command);
+            _command.Execute().Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
 
-            RunProgramTask task = new RunProgramTask(_commandFactory.Object, "git");
+            RunProgramTask task = new RunProgramTask(_commandFactory, "git");
 
             int res = task
                 .WithArguments("--version")
@@ -78,16 +78,16 @@ namespace FlubuCore.Tests.Tasks
             string file = Directory.EnumerateFiles(currentFolder).FirstOrDefault();
             string command = Path.GetFileName(file);
 
-            _commandFactory.Setup(i => i.Create(file, new List<string>(), null, "Debug")).Returns(_command.Object);
+            _commandFactory.Create(file, Arg.Is<IEnumerable<string>>(x => !x.Any()), null, "Debug").Returns(_command);
 
-            _command.Setup(i => i.CaptureStdErr()).Returns(_command.Object);
-            _command.Setup(i => i.CaptureStdOut()).Returns(_command.Object);
-            _command.Setup(i => i.WorkingDirectory(currentFolder)).Returns(_command.Object);
-            _command.Setup(i => i.OnErrorLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.OnOutputLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.Execute()).Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
+            _command.CaptureStdErr().Returns(_command);
+            _command.CaptureStdOut().Returns(_command);
+            _command.WorkingDirectory(currentFolder).Returns(_command);
+            _command.OnErrorLine(Arg.Any<Action<string>>()).Returns(_command);
+            _command.OnOutputLine(Arg.Any<Action<string>>()).Returns(_command);
+            _command.Execute().Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
 
-            RunProgramTask task = new RunProgramTask(_commandFactory.Object, command);
+            RunProgramTask task = new RunProgramTask(_commandFactory, command);
 
             task
                 .ExecuteVoid(Context);
@@ -100,16 +100,16 @@ namespace FlubuCore.Tests.Tasks
             string file = Directory.EnumerateFiles(currentFolder).FirstOrDefault();
             string command = Path.GetFileName(file);
 
-            _commandFactory.Setup(i => i.Create(file, new List<string>(), null, "Debug")).Returns(_command.Object);
+            _commandFactory.Create(file, Arg.Is<IEnumerable<string>>(x => !x.Any()), null, "Debug").Returns(_command);
 
-            _command.Setup(i => i.CaptureStdErr()).Returns(_command.Object);
-            _command.Setup(i => i.CaptureStdOut()).Returns(_command.Object);
-            _command.Setup(i => i.WorkingDirectory("test")).Returns(_command.Object);
-            _command.Setup(i => i.OnErrorLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.OnOutputLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.Execute()).Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
+            _command.CaptureStdErr().Returns(_command);
+            _command.CaptureStdOut().Returns(_command);
+            _command.WorkingDirectory("test").Returns(_command);
+            _command.OnErrorLine(Arg.Any<Action<string>>()).Returns(_command);
+            _command.OnOutputLine(Arg.Any<Action<string>>()).Returns(_command);
+            _command.Execute().Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
 
-            RunProgramTask task = new RunProgramTask(_commandFactory.Object, command);
+            RunProgramTask task = new RunProgramTask(_commandFactory, command);
 
             task
                 .WorkingFolder("test")
@@ -121,24 +121,16 @@ namespace FlubuCore.Tests.Tasks
         {
             Action<string> onOutput = null, onError = null;
 
-            _commandFactory.Setup(i => i.Create("gitversion", new List<string>(), null, "Debug")).Returns(_command.Object);
+            _commandFactory.Create("gitversion", Arg.Is<IEnumerable<string>>(x => !x.Any()), null, "Debug").Returns(_command);
 
-            _command.Setup(i => i.CaptureStdErr()).Returns(_command.Object);
-            _command.Setup(i => i.CaptureStdOut()).Returns(_command.Object);
-            _command.Setup(i => i.WorkingDirectory(It.IsAny<string>())).Returns(_command.Object);
-            _command.Setup(i => i.OnErrorLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.OnOutputLine(It.IsAny<Action<string>>())).Returns(_command.Object);
-            _command.Setup(i => i.Execute()).Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
+            _command.CaptureStdErr().Returns(_command);
+            _command.CaptureStdOut().Returns(_command);
+            _command.WorkingDirectory(Arg.Any<string>()).Returns(_command);
+            _command.Execute().Returns(new CommandResult(new ProcessStartInfo { Arguments = "aa" }, 0, string.Empty, string.Empty));
+            _command.OnOutputLine(Arg.Do<Action<string>>(action => onOutput = action)).Returns(_command);
+            _command.OnErrorLine(Arg.Do<Action<string>>(action => onError = action)).Returns(_command);
 
-            _command.Setup(i => i.OnOutputLine(It.IsAny<Action<string>>()))
-                    .Callback<Action<string>>(action => onOutput = action)
-                    .Returns(_command.Object);
-
-            _command.Setup(i => i.OnErrorLine(It.IsAny<Action<string>>()))
-                    .Callback<Action<string>>(action => onError = action)
-                    .Returns(_command.Object);
-
-            var task = new RunProgramTask(_commandFactory.Object, "gitversion");
+            var task = new RunProgramTask(_commandFactory, "gitversion");
 
             int res = task.CaptureOutput()
                           .CaptureErrorOutput()

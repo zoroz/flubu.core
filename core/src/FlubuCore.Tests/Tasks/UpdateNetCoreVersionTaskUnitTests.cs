@@ -2,7 +2,7 @@
 using FlubuCore.Context;
 using FlubuCore.IO.Wrappers;
 using FlubuCore.Tasks.Versioning;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Tasks
@@ -12,15 +12,15 @@ namespace FlubuCore.Tests.Tasks
     {
         private readonly FlubuTestFixture _fixture;
 
-        private readonly Mock<IFileWrapper> _file;
+        private readonly IFileWrapper _file;
 
-        private readonly Mock<IPathWrapper> _path;
+        private readonly IPathWrapper _path;
 
         public UpdateNetCoreVersionTaskUnitTests(FlubuTestFixture fixture)
             : base(fixture.LoggerFactory)
         {
-            _file = new Mock<IFileWrapper>();
-            _path = new Mock<IPathWrapper>();
+            _file = Substitute.For<IFileWrapper>();
+            _path = Substitute.For<IPathWrapper>();
             _fixture = fixture;
         }
 
@@ -29,7 +29,7 @@ namespace FlubuCore.Tests.Tasks
         {
             Context.SetBuildVersion(Context.SetBuildVersion(new BuildVersion() { Version = new Version(1, 1, 2, 2) }));
 
-            UpdateNetCoreVersionTask task = new UpdateNetCoreVersionTask(_path.Object, _file.Object, "nonext.json")
+            UpdateNetCoreVersionTask task = new UpdateNetCoreVersionTask(_path, _file, "nonext.json")
                 .AdditionalProp("dep.test");
 
             TaskExecutionException e = Assert.Throws<TaskExecutionException>(() => task.ExecuteVoid(Context));
@@ -43,7 +43,7 @@ namespace FlubuCore.Tests.Tasks
         {
             Context.SetBuildVersion(Context.SetBuildVersion(new BuildVersion() { Version = new Version(1, 1, 2, 2) }));
 
-            UpdateNetCoreVersionTask task = new UpdateNetCoreVersionTask(_path.Object, _file.Object, "nonext.json")
+            UpdateNetCoreVersionTask task = new UpdateNetCoreVersionTask(_path, _file, "nonext.json")
                 .AdditionalProp("dep.test", "dep.test1", "dep.test2");
 
             TaskExecutionException e = Assert.Throws<TaskExecutionException>(() => task.ExecuteVoid(Context));

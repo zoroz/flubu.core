@@ -9,7 +9,7 @@ using FlubuCore.IO.Wrappers;
 using FlubuCore.Scripting;
 using FlubuCore.Targeting;
 using McMaster.Extensions.CommandLineUtils;
-using Moq;
+using NSubstitute;
 using Xunit;
 
 namespace FlubuCore.Tests.Commanding
@@ -30,7 +30,7 @@ namespace FlubuCore.Tests.Commanding
             {
                 UnrecognizedArgumentHandling = UnrecognizedArgumentHandling.CollectAndContinue
             };
-            var parser = new FlubuCommandParser(cmdApp, new Mock<IFlubuConfigurationProvider>().Object, new Mock<IBuildScriptLocator>().Object, new Mock<IFileWrapper>().Object);
+            var parser = new FlubuCommandParser(cmdApp, Substitute.For<IFlubuConfigurationProvider>(), Substitute.For<IBuildScriptLocator>(), Substitute.For<IFileWrapper>());
 
             var res = parser.Parse(new[] { "--completions", "flubu build" });
 
@@ -45,7 +45,7 @@ namespace FlubuCore.Tests.Commanding
             {
                 UnrecognizedArgumentHandling = UnrecognizedArgumentHandling.CollectAndContinue
             };
-            var parser = new FlubuCommandParser(cmdApp, new Mock<IFlubuConfigurationProvider>().Object, new Mock<IBuildScriptLocator>().Object, new Mock<IFileWrapper>().Object);
+            var parser = new FlubuCommandParser(cmdApp, Substitute.For<IFlubuConfigurationProvider>(), Substitute.For<IBuildScriptLocator>(), Substitute.For<IFileWrapper>());
 
             var res = parser.Parse(new[] { "--setup-completions", "bash" });
 
@@ -108,16 +108,16 @@ namespace FlubuCore.Tests.Commanding
         [Fact]
         public void GetCompletions_WithScriptProperties_IncludesScriptArgs()
         {
-            var scriptProperties = new Mock<IScriptProperties>();
-            var script = new Mock<IBuildScript>();
-            scriptProperties.Setup(x => x.GetPropertiesHints(script.Object))
+            var scriptProperties = Substitute.For<IScriptProperties>();
+            var script = Substitute.For<IBuildScript>();
+            scriptProperties.GetPropertiesHints(script)
                 .Returns(new List<Hint>
                 {
                     new Hint { Name = "-configuration" },
                     new Hint { Name = "-version" },
                 });
 
-            var completions = _provider.GetCompletions("flubu -", null, script.Object, scriptProperties.Object, null);
+            var completions = _provider.GetCompletions("flubu -", null, script, scriptProperties, null);
 
             Assert.Contains("--parallel", completions);
             Assert.Contains("-configuration", completions);
