@@ -16,12 +16,19 @@ which this sample's `NuGet.config` lists as a package source. After repacking th
 copies so restore picks up the new packages:
 
 ```sh
-rm -rf ~/.nuget/packages/flubucore/11.0.0 ~/.nuget/packages/flubucore.tool/11.0.0 \
+rm -rf ~/.nuget/packages/flubucore/11.0.0 ~/.nuget/packages/flubucore.tool \
+       ~/.nuget/packages/flubucore.tool.*/11.0.0 \
        ~/.nuget/packages/flubucore.iis.tasks/11.0.0 ~/.nuget/packages/flubucore.ssh.tasks/11.0.0
 ```
 
 (Windows: `%USERPROFILE%\.nuget\packages\...`.) Also delete `BuildScript/obj` and `bin` here, so the script is
 restored and compiled again.
+
+FlubuCore.Tool is a platform-specific tool: `FlubuCore.Tool` only points to a ReadyToRun-compiled
+`FlubuCore.Tool.<rid>` package for your platform (`flubucore.tool.osx-arm64`, `flubucore.tool.win-x64`, ...), or to
+the plain `FlubuCore.Tool.any` elsewhere. If `dotnet flubu` then says `Run "dotnet tool restore"` although restore
+succeeded, the SDK's local tool cache still points to a deleted package: delete
+`~/.dotnet/toolResolverCache/1/flubucore.tool` (a cache, rebuilt by `dotnet tool restore`) and restore again.
 
 ## 2a. Run with the dotnet tool (.NET 10 / 11, any OS)
 

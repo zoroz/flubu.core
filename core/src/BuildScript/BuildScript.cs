@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using FlubuCore.Commanding;
 using FlubuCore.Context;
 using FlubuCore.Scripting;
@@ -153,6 +154,16 @@ public class  BuildScript : DefaultBuildScript
             .DoNotFailOnError(e => { Console.WriteLine($"Failed to publish FlubuCore. exception: {e.Message}"); })
             .ServerUrl("https://www.nuget.org/api/v2/package")
             .ApiKey(NugetApiKey).Execute(context);
+
+        // FlubuCore.Tool is a platform-specific tool: FlubuCore.Tool.<version>.nupkg only points to the
+        // FlubuCore.Tool.<rid>.<version>.nupkg packages (ToolPackageRuntimeIdentifiers in its csproj), so those go first.
+        foreach (var ridPackage in Directory.GetFiles(Output.ToString(), $"FlubuCore.Tool.*.{nugetVersion}.nupkg").OrderBy(x => x))
+        {
+            context.CoreTasks().NugetPush(ridPackage)
+                .DoNotFailOnError(e => { Console.WriteLine($"Failed to publish {Path.GetFileName(ridPackage)}. exception: {e.Message}"); })
+                .ServerUrl("https://www.nuget.org/api/v2/package")
+                .ApiKey(NugetApiKey).Execute(context);
+        }
 
         context.CoreTasks().NugetPush(Output.CombineWith($"FlubuCore.Tool.{nugetVersion}.nupkg"))
             .DoNotFailOnError(e => { Console.WriteLine($"Failed to publish FlubuCore.Tool. exception: {e.Message}"); })

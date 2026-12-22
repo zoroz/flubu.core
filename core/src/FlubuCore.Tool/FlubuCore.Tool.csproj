@@ -29,6 +29,20 @@
     <PreserveCompilationContext>true</PreserveCompilationContext>
   </PropertyGroup>
 
+  <!--
+    Platform-specific tool packages (.NET 10 SDK): FlubuCore.Tool.nupkg only points to one FlubuCore.Tool.<rid>.nupkg per
+    runtime, each precompiled with ReadyToRun (about half the script compile time and a third less startup than plain IL,
+    since Roslyn is precompiled too). "any" is the plain-IL fallback for other platforms.
+  -->
+  <PropertyGroup>
+    <RuntimeIdentifiers>win-x64;win-x86;win-arm64;linux-x64;linux-arm64;linux-musl-x64;linux-musl-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
+    <ToolPackageRuntimeIdentifiers>$(RuntimeIdentifiers);any</ToolPackageRuntimeIdentifiers>
+    <RuntimeIdentifiers>$(RuntimeIdentifiers);any</RuntimeIdentifiers>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- Roslyn's translated compiler messages: about 7 MB per framework, the runner logs in English anyway. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\FlubuCore\FlubuCore.csproj" />
   </ItemGroup>
