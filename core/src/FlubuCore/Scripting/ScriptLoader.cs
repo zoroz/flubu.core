@@ -69,6 +69,12 @@ namespace FlubuCore.Scripting
             _nugetPackageResolver = nugetPackageResolver;
         }
 
+        /// <summary>
+        /// Gets or sets whether the script is compiled and loaded for .NET Framework (flubu.exe): no DependencyContext and
+        /// no AssemblyLoadContext there. Settable so tests can run that path on .NET.
+        /// </summary>
+        internal bool IsNetFramework { get; set; } = FlubuRuntime.IsNetFramework;
+
         public string GetBuildScriptAssemblyFileName(string buildScriptFileName, bool fullPath)
         {
             var assemblyFileName = Path.Combine(Path.GetDirectoryName(buildScriptFileName), "bin", Path.GetFileName(buildScriptFileName));
@@ -96,15 +102,11 @@ namespace FlubuCore.Scripting
             ProcessAddedCsFilesToBuildScript(scriptAnalyzerResult, code);
             ProcessPartialBuildScriptClasses(scriptAnalyzerResult, code, buildScriptFilePath);
 
+            // The old way (Roslyn scripting, compiled on every run) only when the script asks for it. On .NET Framework
+            // (flubu.exe) the script is compiled and cached like on .NET, with .NET Framework references and an
+            // AssemblyResolve handler instead of AssemblyLoadContext.
             bool oldWay = scriptAnalyzerResult.ScriptAttributes.Contains(ScriptConfigAttributes
                 .CreateBuildScriptInstanceOldWayAttribute);
-
-            // On .NET Framework (flubu.exe) there is no AssemblyLoadContext and no DependencyContext for the host,
-            // so the build script is always compiled and loaded the old way.
-            if (FlubuRuntime.IsNetFramework)
-            {
-                oldWay = true;
-            }
 
             if (oldWay)
             {
@@ -265,7 +267,7 @@ namespace FlubuCore.Scripting
                 .Concat(FindAssemblyReferencesInDirectories(args.AssemblyDirectories).Where(x => !IsReferenceAssemblyPath(x)))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
-            LoadIntoDefaultAssemblyLoadContext(runtimeAssemblies);
+            LoadRuntimeAssemblies(runtimeAssemblies);
 
             return Assembly.Load(File.ReadAllBytes(buildScriptAssemblyPath), File.ReadAllBytes(Path.ChangeExtension(buildScriptAssemblyPath, "pdb")));
         }
@@ -280,7 +282,9 @@ namespace FlubuCore.Scripting
                 references: references,
                 options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
                     .WithOptimizationLevel(OptimizationLevel.Debug)
-                    .WithAssemblyIdentityComparer(AssemblyIdentityComparer.Default));
+                    .WithAssemblyIdentityComparer(IsNetFramework
+                        ? DesktopAssemblyIdentityComparer.Default
+                        : AssemblyIdentityComparer.Default));
 
             using (var dllStream = new MemoryStream())
             {
@@ -353,7 +357,8 @@ namespace FlubuCore.Scripting
             var flubuCoreAssembly = typeof(DefaultBuildScript).GetTypeInfo().Assembly;
 
             //// Default assemblies that should be referenced.
-            var assemblyReferences = oldWay
+            //// .NET Framework has no DependencyContext for the host: it uses the same references as the old way.
+            var assemblyReferences = oldWay || IsNetFramework
                 ? GetBuildScriptReferencesForOldWayBuildScriptCreation()
                 : GetDefaultCompileReferences();
 
@@ -396,11 +401,6 @@ namespace FlubuCore.Scripting
 
             var references = compileReferencePaths.Select(i => MetadataReference.CreateFromFile(i));
 
-            if (FlubuRuntime.IsNetFramework)
-            {
-                return references;
-            }
-
             // Runtime loading: only load explicitly added assemblies (script refs, NuGet,
             // csproj refs, FlubuLib directories). Do NOT load host DependencyContext
             // compile libraries — the runtime already manages those.
@@ -410,6 +410,7 @@ namespace FlubuCore.Scripting
                 .Where(x => !x.IsCompileOnly || !string.IsNullOrEmpty(x.RuntimePath))
                 .Select(x => !string.IsNullOrEmpty(x.RuntimePath) ? x.RuntimePath : x.FullPath)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(File.Exists)
                 .ToList();
 
             var runtimeLoadPaths = runtimeAssemblies
@@ -417,8 +418,24 @@ namespace FlubuCore.Scripting
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            LoadIntoDefaultAssemblyLoadContext(runtimeLoadPaths);
+            LoadRuntimeAssemblies(runtimeLoadPaths);
             return references;
+        }
+
+        /// <summary>
+        /// Makes the build script's assemblies loadable: on .NET they are loaded into the default AssemblyLoadContext,
+        /// on .NET Framework they are loaded on demand from an AssemblyResolve handler.
+        /// </summary>
+        private void LoadRuntimeAssemblies(List<string> assemblyPaths)
+        {
+            if (IsNetFramework)
+            {
+                ScriptAssemblyResolver.Register(assemblyPaths);
+            }
+            else
+            {
+                LoadIntoDefaultAssemblyLoadContext(assemblyPaths);
+            }
         }
 
         /// <summary>

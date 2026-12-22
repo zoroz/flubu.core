@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Threading.Tasks;
 using FlubuCore.Infrastructure;
 using FlubuCore.IO.Wrappers;
 using FlubuCore.Scripting;
 using FlubuCore.Scripting.Analysis;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
@@ -138,6 +141,98 @@ namespace FlubuCore.Tests.Scripting
             File.Delete(BuildScriptCacheInfo.GetCacheFilePath(scriptAssembly));
             Assert.NotNull(await loader.FindAndCreateBuildScriptInstanceAsync(args));
             nuget.ReceivedWithAnyArgs(2).ResolveNugetPackagesFromDirectives(default, default);
+        }
+
+        /// <summary>
+        /// flubu.exe path, run on .NET: compiled with the .NET Framework references, cached, and the script's assemblies
+        /// resolved by the AssemblyResolve handler instead of being loaded into the AssemblyLoadContext.
+        /// </summary>
+        [Fact]
+        public async Task NetFrameworkLoading_CachesTheScript_AndResolvesItsAssemblies()
+        {
+            // A library the test process can't find by itself: only the script's references point to it.
+            var libraryName = "FlubuCacheTestLib" + Guid.NewGuid().ToString("N");
+            var libraryPath = CompileLibrary(libraryName, "namespace CacheTestLib { public static class Greeter { public static string Hello() { return \"hello from library\"; } } }");
+
+            var scriptFile = Path.Combine(_dir, "FxBuildScript.cs");
+            File.WriteAllText(scriptFile, string.Empty);
+            File.SetLastWriteTimeUtc(scriptFile, DateTime.UtcNow.AddMinutes(-5));
+
+            var file = Substitute.For<IFileWrapper>();
+            file.ReadAllLines(scriptFile).Returns(_ => new List<string>
+            {
+                "using FlubuCore.Context;",
+                "using FlubuCore.Scripting;",
+                "public class FxBuildScript : DefaultBuildScript",
+                "{",
+                "    public string Greet() { return CacheTestLib.Greeter.Hello(); }",
+                "    protected override void ConfigureTargets(ITaskContext context) { }",
+                "}",
+            });
+
+            var analyzer = Substitute.For<IScriptAnalyzer>();
+            analyzer.Analyze(Arg.Any<List<string>>()).Returns(_ =>
+            {
+                var result = new ScriptAnalyzerResult { ClassName = "FxBuildScript" };
+                result.AssemblyReferences.Add(new AssemblyInfo { Name = libraryName, FullPath = libraryPath });
+                return result;
+            });
+
+            var nuget = Substitute.For<INugetPackageResolver>();
+            nuget.ResolveNugetPackagesFromDirectives(Arg.Any<List<NugetPackageReference>>(), Arg.Any<string>()).Returns(_ => new List<AssemblyInfo>());
+
+            ScriptLoader CreateLoader() => new ScriptLoader(file, Substitute.For<IDirectoryWrapper>(), NoProjectFile(), analyzer, Locator(scriptFile), nuget, Substitute.For<ILogger<ScriptLoader>>())
+            {
+                IsNetFramework = true,
+            };
+
+            var compiled = await CreateLoader().FindAndCreateBuildScriptInstanceAsync(new CommandArguments());
+            nuget.ReceivedWithAnyArgs(1).ResolveNugetPackagesFromDirectives(default, default);
+
+            var cached = await CreateLoader().FindAndCreateBuildScriptInstanceAsync(new CommandArguments());
+            nuget.ReceivedWithAnyArgs(1).ResolveNugetPackagesFromDirectives(default, default);
+
+            Assert.Equal("hello from library", Greet(cached));
+            Assert.Equal("hello from library", Greet(compiled));
+        }
+
+        private static string Greet(IBuildScript script)
+        {
+            return (string)script.GetType().GetMethod("Greet").Invoke(script, null);
+        }
+
+        private static IProjectFileAnalyzer NoProjectFile()
+        {
+            var projectFileAnalyzer = Substitute.For<IProjectFileAnalyzer>();
+            projectFileAnalyzer.Analyze(Arg.Any<string>(), Arg.Any<bool>()).Returns(new ProjectFileAnalyzerResult { ProjectFileFound = false });
+            return projectFileAnalyzer;
+        }
+
+        private static IBuildScriptLocator Locator(string scriptFile)
+        {
+            var locator = Substitute.For<IBuildScriptLocator>();
+            locator.FindBuildScript(Arg.Any<CommandArguments>()).Returns(scriptFile);
+            return locator;
+        }
+
+        private string CompileLibrary(string assemblyName, string code)
+        {
+            var runtimeDir = Path.GetDirectoryName(typeof(object).Assembly.Location);
+            var compilation = CSharpCompilation.Create(
+                assemblyName,
+                new[] { CSharpSyntaxTree.ParseText(code) },
+                new[]
+                {
+                    MetadataReference.CreateFromFile(typeof(object).Assembly.Location),
+                    MetadataReference.CreateFromFile(Path.Combine(runtimeDir, "System.Runtime.dll")),
+                },
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+            var path = Path.Combine(_dir, "lib", assemblyName + ".dll");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var result = compilation.Emit(path);
+            Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+            return path;
         }
 
         private string CreateFile(string name)
